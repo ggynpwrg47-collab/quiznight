@@ -21,9 +21,10 @@ Alle Geräte am besten im **selben WLAN**.
 
 🏰 Disney & Pixar (inkl. Disney-Songs) · 🎬 Filme · 🎵 Musik · ⭐ Stars & Sternchen · 🎭 Musicals ·
 🤓 Unnützes Wissen · ⚽ Sport · 📺 Serien & TV · 🍕 Essen & Trinken · 🌍 Geografie & Reisen ·
-📼 80er, 90er & 2000er · 🐾 Tierwelt · 🎮 Videospiele · 📚 Bücher & Märchen · 🇩🇪 Typisch Deutsch
+📼 80er, 90er & 2000er · 🐾 Tierwelt · 🎮 Videospiele · 📚 Bücher & Märchen · 🇩🇪 Typisch Deutsch ·
+🏛️ Politik · 🩺 Gesundheit & Körper · 🤪 Wortwitze · 🚗 Autos
 
-Zusammen rund 640 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
+Zusammen rund 780 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
 
 ## Fragetypen
 

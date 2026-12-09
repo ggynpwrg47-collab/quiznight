@@ -835,4 +835,183 @@ var QUESTION_PACKS = [{
     { k: 'year', q: 'In welchem Jahr lief das Sandmännchen zum ersten Mal im Fernsehen?', y: 1959 },
     { k: 'year', q: 'In welchem Jahr wurde Deutschland wiedervereinigt?', y: 1990 }
   ]
+},
+
+/* ======================================================================= */
+{
+  id: 'politik',
+  title: 'Politik',
+  icon: '🏛️',
+  questions: [
+    { k: 'mc', q: 'Wer war der erste Bundeskanzler der Bundesrepublik?', a: ['Konrad Adenauer', 'Ludwig Erhard', 'Willy Brandt', 'Theodor Heuss'] },
+    { k: 'mc', q: 'Wer war der erste Bundespräsident?', a: ['Theodor Heuss', 'Konrad Adenauer', 'Heinrich Lübke', 'Richard von Weizsäcker'] },
+    { k: 'mc', q: 'Wie lange war Angela Merkel Bundeskanzlerin?', a: ['16 Jahre', '12 Jahre', '14 Jahre', '18 Jahre'] },
+    { k: 'mc', q: 'Wer wählt in Deutschland den Bundeskanzler?', a: ['Der Bundestag', 'Der Bundesrat', 'Das Volk direkt', 'Die Bundesversammlung'] },
+    { k: 'mc', q: 'Wer wählt den Bundespräsidenten?', a: ['Die Bundesversammlung', 'Der Bundestag', 'Das Volk direkt', 'Der Bundesrat'] },
+    { k: 'mc', q: 'Wie lange dauert eine Wahlperiode des Bundestags normalerweise?', a: ['4 Jahre', '5 Jahre', '3 Jahre', '6 Jahre'] },
+    { k: 'mc', q: 'Wie viel Prozent der Zweitstimmen braucht eine Partei in der Regel für den Bundestag?', a: ['5 %', '3 %', '7,5 %', '10 %'] },
+    { k: 'mc', q: 'Wie viele Stimmen hat man bei der Bundestagswahl?', a: ['Zwei', 'Eine', 'Drei', 'So viele, wie es Parteien gibt'] },
+    { k: 'mc', q: 'In welcher Stadt sitzt das Bundesverfassungsgericht?', a: ['Karlsruhe', 'Berlin', 'Leipzig', 'Bonn'] },
+    { k: 'mc', q: 'Welche Stadt war Regierungssitz der Bundesrepublik vor der Wiedervereinigung?', a: ['Bonn', 'Frankfurt am Main', 'Köln', 'Berlin'] },
+    { k: 'mc', q: 'Wie heißt der Amtssitz des Bundespräsidenten in Berlin?', a: ['Schloss Bellevue', 'Schloss Charlottenburg', 'Das Kanzleramt', 'Das Rote Rathaus'] },
+    { k: 'mc', q: 'In welchem Gebäude tagt der Bundestag?', a: ['Im Reichstagsgebäude', 'Im Kanzleramt', 'Im Schloss Bellevue', 'Im Roten Rathaus'] },
+    { k: 'mc', q: 'Wie viele Mitgliedsstaaten hat die Europäische Union?', a: ['27', '25', '28', '30'] },
+    { k: 'mc', q: 'Wo hat das Europäische Parlament seinen offiziellen Sitz?', a: ['Straßburg', 'Brüssel', 'Luxemburg', 'Den Haag'] },
+    { k: 'mc', q: 'Wie viele Bundesstaaten haben die USA?', a: ['50', '48', '51', '52'] },
+    { k: 'mc', q: 'Welcher US-Präsident trat nach der Watergate-Affäre zurück?', a: ['Richard Nixon', 'Gerald Ford', 'Lyndon B. Johnson', 'Jimmy Carter'] },
+    { k: 'mc', q: 'Wofür ist Willy Brandt in Warschau 1970 berühmt geworden?', a: ['Für seinen Kniefall', 'Für eine Rede auf Polnisch', 'Für einen Handschlag mit dem Papst', 'Für einen Rücktritt'] },
+    { k: 'mc', q: 'Welches dieser Länder hat ein Vetorecht im UN-Sicherheitsrat?', a: ['Frankreich', 'Deutschland', 'Japan', 'Indien'] },
+    { k: 'mc', q: 'In welcher Stadt steht das Hauptquartier der Vereinten Nationen?', a: ['New York', 'Genf', 'Wien', 'Washington'] },
+    { k: 'mc', q: 'Wie heißt das britische Unterhaus?', a: ['House of Commons', 'House of Lords', 'Parliament Hall', 'Downing Street'] },
+
+    { k: 'emoji', p: 'Welches Ereignis ist das?', e: '🇬🇧👋🇪🇺', a: ['Brexit', 'Grexit', 'Schengen-Abkommen', 'Maastrichter Vertrag'] },
+    { k: 'emoji', p: 'Welches Ereignis ist das?', e: '🧱🔨🎉🌙', a: ['Mauerfall', 'Brexit', 'Euro-Einführung', 'Mondlandung'] },
+    { k: 'emoji', p: 'Was ist das?', e: '🗳️✉️🏠', a: ['Briefwahl', 'Volksentscheid', 'Koalitionsvertrag', 'Misstrauensvotum'] },
+    { k: 'emoji', p: 'Welche Koalition ist das?', e: '🚦🤝', a: ['Ampelkoalition', 'Jamaika-Koalition', 'Große Koalition', 'Kenia-Koalition'] },
+    { k: 'emoji', p: 'Welche Koalition ist das?', e: '🇯🇲🤝', a: ['Jamaika-Koalition', 'Ampelkoalition', 'Große Koalition', 'Deutschland-Koalition'] },
+
+    { k: 'quote', q: '„Mr. Gorbachev, tear down this wall!“', p: 'Wer sagte das?', a: ['Ronald Reagan', 'John F. Kennedy', 'George Bush', 'Helmut Kohl'] },
+    { k: 'quote', q: '„Yes, we can.“', p: 'Wessen Wahlkampf-Slogan war das?', a: ['Barack Obama', 'Joe Biden', 'Bill Clinton', 'Hillary Clinton'] },
+    { k: 'quote', q: '„Wir sind das Volk!“', p: 'Wer rief das?', a: ['Die Demonstranten in der DDR 1989', 'Die Studenten 1968', 'Die Abgeordneten 1949', 'Die Fans bei der WM 1954'] },
+    { k: 'quote', q: '„Niemand hat die Absicht, eine Mauer zu errichten.“', p: 'Wer sagte das?', a: ['Walter Ulbricht', 'Erich Honecker', 'Nikita Chruschtschow', 'Egon Krenz'] },
+    { k: 'quote', q: '„Jetzt wächst zusammen, was zusammengehört.“', p: 'Wer sagte das?', a: ['Willy Brandt', 'Helmut Kohl', 'Helmut Schmidt', 'Richard von Weizsäcker'] },
+    { k: 'quote', q: '„Blühende Landschaften“', p: 'Wer versprach sie dem Osten?', a: ['Helmut Kohl', 'Gerhard Schröder', 'Willy Brandt', 'Angela Merkel'] },
+
+    { k: 'year', q: 'In welchem Jahr wurden die Vereinten Nationen gegründet?', y: 1945 },
+    { k: 'year', q: 'In welchem Jahr erhielten Frauen in Deutschland das Wahlrecht?', y: 1918 },
+    { k: 'year', q: 'In welchem Jahr trat der Vertrag von Maastricht (Gründung der EU) in Kraft?', y: 1993 },
+    { k: 'year', q: 'In welchem Jahr trat Großbritannien aus der EU aus?', y: 2020 },
+    { k: 'year', q: 'In welchem Jahr beschloss der Bundestag den Umzug nach Berlin?', y: 1991 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'gesundheit',
+  title: 'Gesundheit & Körper',
+  icon: '🩺',
+  questions: [
+    { k: 'mc', q: 'Welches ist das größte Organ des Menschen?', a: ['Die Haut', 'Die Leber', 'Die Lunge', 'Das Gehirn'] },
+    { k: 'mc', q: 'Wie viele Zähne hat ein Erwachsener mit Weisheitszähnen?', a: ['32', '28', '30', '36'] },
+    { k: 'mc', q: 'Wie heißt der kleinste Knochen des Menschen?', a: ['Steigbügel', 'Hammer', 'Steißbein', 'Zungenbein'] },
+    { k: 'mc', q: 'Welches Vitamin bildet der Körper mithilfe von Sonnenlicht?', a: ['Vitamin D', 'Vitamin C', 'Vitamin A', 'Vitamin B12'] },
+    { k: 'mc', q: 'Wie viel Blut hat ein erwachsener Mensch ungefähr?', a: ['5–6 Liter', '2–3 Liter', '8–10 Liter', '12 Liter'] },
+    { k: 'mc', q: 'Welche Blutgruppe gilt als Universalspender?', a: ['0 negativ', 'AB positiv', 'A positiv', 'B negativ'] },
+    { k: 'mc', q: 'Was wird beim BMI ins Verhältnis gesetzt?', a: ['Gewicht und Körpergröße', 'Puls und Blutdruck', 'Fett und Muskeln', 'Alter und Gewicht'] },
+    { k: 'mc', q: 'Was macht das Hormon Insulin?', a: ['Es senkt den Blutzucker', 'Es erhöht den Puls', 'Es lässt Haare wachsen', 'Es macht müde'] },
+    { k: 'mc', q: 'Wie viele Kammern hat das menschliche Herz?', a: ['4', '2', '3', '6'] },
+    { k: 'mc', q: 'Welcher Muskel gilt im Verhältnis zu seiner Größe als der kräftigste?', a: ['Der Kaumuskel', 'Der Bizeps', 'Der Oberschenkelmuskel', 'Der Gesäßmuskel'] },
+    { k: 'mc', q: 'Was entdeckte Alexander Fleming?', a: ['Penicillin', 'Insulin', 'Das Röntgen', 'Den Blutkreislauf'] },
+    { k: 'mc', q: 'Was ist Hämoglobin?', a: ['Der rote Blutfarbstoff', 'Ein Verdauungsenzym', 'Ein Hormon', 'Ein Knochenbaustein'] },
+    { k: 'mc', q: 'Wie oft blinzelt ein Mensch ungefähr pro Minute?', a: ['15–20 Mal', '2–3 Mal', '50–60 Mal', '100 Mal'] },
+    { k: 'mc', q: 'Wie hoch ist der Wasseranteil im Körper eines Erwachsenen ungefähr?', a: ['60 %', '30 %', '45 %', '85 %'] },
+    { k: 'mc', q: 'Welcher Vitaminmangel verursacht Skorbut?', a: ['Vitamin C', 'Vitamin D', 'Vitamin A', 'Vitamin K'] },
+    { k: 'mc', q: 'Wo liegt der Musikantenknochen?', a: ['Am Ellenbogen', 'Am Knie', 'Am Fußknöchel', 'Am Hinterkopf'] },
+    { k: 'mc', q: 'Wie heißt die Angst vor Spinnen?', a: ['Arachnophobie', 'Klaustrophobie', 'Akrophobie', 'Agoraphobie'] },
+    { k: 'mc', q: 'Welche normale Körpertemperatur hat ein gesunder Mensch ungefähr?', a: ['37 °C', '35 °C', '38,5 °C', '36 °C'] },
+
+    { k: 'emoji', p: 'Welche Redewendung ist das?', e: '🐸🗣️', a: ['Einen Frosch im Hals haben', 'Einen Kloß im Hals haben', 'Haare auf den Zähnen haben', 'Die Kröte schlucken'] },
+    { k: 'emoji', p: 'Welche Redewendung ist das?', e: '🦋🫃', a: ['Schmetterlinge im Bauch haben', 'Aus dem Bauch heraus', 'Einen Bärenhunger haben', 'Wut im Bauch haben'] },
+    { k: 'emoji', p: 'Welche Redewendung ist das?', e: '💇🦷', a: ['Haare auf den Zähnen haben', 'Sich die Zähne ausbeißen', 'Haarspalterei betreiben', 'Zähne zeigen'] },
+    { k: 'emoji', p: 'Welches Sprichwort ist das?', e: '🍎📅👨‍⚕️🚫', a: ['Ein Apfel am Tag hält den Doktor fern', 'Der Apfel fällt nicht weit vom Stamm', 'Lachen ist die beste Medizin', 'Früh ins Bett, früh hinaus'] },
+    { k: 'emoji', p: 'Welches Sprichwort ist das?', e: '👁️👁️🦷🦷', a: ['Auge um Auge, Zahn um Zahn', 'Vier Augen sehen mehr als zwei', 'Zähne zusammenbeißen', 'Aus den Augen, aus dem Sinn'] },
+    { k: 'emoji', p: 'Welche Redewendung ist das?', e: '🦵🤥', a: ['Lügen haben kurze Beine', 'Mit dem linken Bein aufstehen', 'Sich ein Bein ausreißen', 'Auf eigenen Beinen stehen'] },
+
+    { k: 'year', q: 'In welchem Jahr entdeckte Alexander Fleming das Penicillin?', y: 1928 },
+    { k: 'year', q: 'In welchem Jahr gelang die erste Herztransplantation?', y: 1967 },
+    { k: 'year', q: 'In welchem Jahr entdeckte Wilhelm Conrad Röntgen die Röntgenstrahlen?', y: 1895 },
+    { k: 'year', q: 'In welchem Jahr erklärte die WHO die Pocken für ausgerottet?', y: 1980 },
+    { k: 'year', q: 'In welchem Jahr führte Edward Jenner die erste Pockenimpfung durch?', y: 1796 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'wortwitze',
+  title: 'Wortwitze',
+  icon: '🤪',
+  questions: [
+    { k: 'mc', q: 'Was ist orange und läuft durch den Wald?', a: ['Eine Wanderine', 'Eine Joggarine', 'Ein Kürbis auf Abwegen', 'Eine Laufkarotte'] },
+    { k: 'mc', q: 'Was ist rot und schlecht für die Zähne?', a: ['Ein Ziegelstein', 'Eine Erdbeere', 'Ein Lutscher', 'Ein Feuerwehrauto'] },
+    { k: 'mc', q: 'Was sitzt auf dem Baum und schreit „Aha“?', a: ['Ein Uhu mit Sprachfehler', 'Eine kluge Eule', 'Ein Papagei mit Abitur', 'Ein Aha-Erlebnis'] },
+    { k: 'mc', q: 'Was ist grün und klopft an die Tür?', a: ['Ein Klopfsalat', 'Ein Türkis', 'Eine Gurke mit Termin', 'Ein Laubfrosch'] },
+    { k: 'mc', q: 'Was macht ein Pirat am Computer?', a: ['Er drückt die Enter-Taste', 'Er kapert die Maus', 'Er sucht den Schatz im Papierkorb', 'Er setzt die Segel-Taste'] },
+    { k: 'mc', q: 'Was ist braun, klebrig und läuft durch die Wüste?', a: ['Ein Karamel', 'Ein Schokokamel', 'Ein Sandkuchen', 'Ein Dattelmann'] },
+    { k: 'mc', q: 'Wie nennt man einen Bumerang, der nicht zurückkommt?', a: ['Einen Stock', 'Einen Abschied', 'Einen Bumerweg', 'Einen Fehlwurf'] },
+    { k: 'mc', q: 'Was liegt am Strand und spricht undeutlich?', a: ['Eine Nuschel', 'Ein Sandmann', 'Eine Plauderqualle', 'Ein Murmeltier'] },
+    { k: 'mc', q: 'Was ist weiß und stört beim Essen?', a: ['Eine Lawine', 'Ein Kellner', 'Eine Serviette', 'Ein Schneemann'] },
+    { k: 'mc', q: 'Was ist ein Keks unter einem Baum?', a: ['Ein schattiges Plätzchen', 'Ein Waldkeks', 'Ein Baumkuchen', 'Ein Krümelmonster'] },
+    { k: 'mc', q: 'Treffen sich zwei Magnete. Was sagt der eine?', a: ['„Was soll ich heute bloß anziehen?“', '„Du ziehst mich runter.“', '„Wir haben keine Beziehung.“', '„Bleib mir vom Leib!“'] },
+    { k: 'mc', q: 'Was ist gelb und kann schießen?', a: ['Eine Banone', 'Eine Zitronenpistole', 'Ein Kanarienvogel', 'Ein Postbote'] },
+    { k: 'mc', q: 'Was ist ein Cowboy ohne Pferd?', a: ['Ein Sattelschlepper', 'Ein Fußgänger', 'Ein Cowboyfriend', 'Ein Pferdeloser'] },
+    { k: 'mc', q: 'Wie heißt ein Spanier ohne Auto?', a: ['Carlos', 'Pedro', 'Fußgängez', 'Ohneauto'] },
+    { k: 'mc', q: 'Was sagt der große Stift zum kleinen Stift?', a: ['„Wachs mal, Stift!“', '„Spitz dich an!“', '„Du bist mir zu kurz.“', '„Schreib dir das hinter die Ohren!“'] },
+    { k: 'mc', q: 'Was ist klein, grün und dreieckig?', a: ['Ein kleines grünes Dreieck', 'Ein Frosch mit Mütze', 'Ein Salatblatt', 'Ein Kaktus-Sandwich'] },
+    { k: 'mc', q: 'Was trinken Chefs?', a: ['Leitungswasser', 'Chefkoch-Saft', 'Bosstee', 'Führungsbier'] },
+    { k: 'mc', q: 'Wo wohnen Katzen?', a: ['Im Miezhaus', 'Im Katzenjammer', 'In der Schnurrhausen', 'Im Pfotenheim'] },
+    { k: 'mc', q: 'Was macht ein Clown im Büro?', a: ['Faxen', 'Witzeleien', 'Clownferenzen', 'Überstunden mit Nase'] },
+    { k: 'mc', q: 'Warum können Geister so schlecht lügen?', a: ['Weil man durch sie hindurchsieht', 'Weil sie keine Zunge haben', 'Weil sie nur „Buh“ sagen können', 'Weil sie immer weiß werden'] },
+
+    { k: 'emoji', p: 'Welches Wort ist das?', e: '🥬🧠', a: ['Kopfsalat', 'Hirngespinst', 'Gemüsebeet', 'Salatkopf-Schmerz'] },
+    { k: 'emoji', p: 'Welches Wort ist das?', e: '🦁🦷', a: ['Löwenzahn', 'Tigerlilie', 'Raubtiergebiss', 'Hahnenfuß'] },
+    { k: 'emoji', p: 'Welches Wort ist das?', e: '🐔👁️🦶', a: ['Hühnerauge', 'Krähenfüße', 'Hahnenkamm', 'Gänsehaut'] },
+    { k: 'emoji', p: 'Welches Wort ist das?', e: '🪿🖐️', a: ['Gänsehaut', 'Hühnerauge', 'Entenhausen', 'Schwanengesang'] },
+    { k: 'emoji', p: 'Welches Wort ist das?', e: '🌧️🪱', a: ['Regenwurm', 'Wetterfrosch', 'Regenbogen', 'Schauerraupe'] },
+    { k: 'emoji', p: 'Welches Wort ist das?', e: '🐸🌦️', a: ['Wetterfrosch', 'Regenwurm', 'Laubfrosch', 'Froschkönig'] },
+    { k: 'emoji', p: 'Welches Wort ist das?', e: '🐱🦘', a: ['Katzensprung', 'Mäusespeck', 'Hasenfuß', 'Bockspringen'] },
+
+    { k: 'quote', q: '„Treffen sich zwei Jäger …“', p: 'Wie geht der Witz weiter?', a: ['„Beide tot.“', '„Sagt der eine: Waidmannsheil!“', '„Schießen beide daneben.“', '„Gehen sie ein Bier trinken.“'] },
+    { k: 'quote', q: '„Kommt ein Pferd in die Bar. Fragt der Barkeeper …“', p: 'Wie geht der Witz weiter?', a: ['„Warum so ein langes Gesicht?“', '„Heu oder Stroh?“', '„Haben Sie reserviert?“', '„Sind Sie schon volljährig?“'] },
+    { k: 'quote', q: '„Geht ein Cowboy zum Friseur. Als er rauskommt …“', p: 'Wie geht der Witz weiter?', a: ['„… ist sein Pony weg.“', '„… hat er eine Glatze.“', '„… ist sein Hut zu groß.“', '„… erkennt ihn sein Pferd nicht.“'] },
+    { k: 'quote', q: '„Kommt ein Skelett zum Arzt. Sagt der Arzt …“', p: 'Wie geht der Witz weiter?', a: ['„Sie kommen aber spät.“', '„Sie sehen aber blass aus.“', '„Essen Sie mal mehr!“', '„Haben Sie Knochenarbeit gemacht?“'] },
+    { k: 'quote', q: '„Sagt die Null zur Acht …“', p: 'Wie geht der Witz weiter?', a: ['„Schicker Gürtel!“', '„Du bist mir zu dick.“', '„Wir sind ein schönes Paar.“', '„Dreh dich mal um!“'] }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'autos',
+  title: 'Autos',
+  icon: '🚗',
+  questions: [
+    { k: 'mc', q: 'Aus welchem Land stammt die Automarke Volvo?', a: ['Schweden', 'Norwegen', 'Finnland', 'Dänemark'] },
+    { k: 'mc', q: 'Welches Tier ist im Logo von Lamborghini?', a: ['Ein Stier', 'Ein Pferd', 'Ein Löwe', 'Ein Jaguar'] },
+    { k: 'mc', q: 'Welche Automarke hat vier Ringe im Logo?', a: ['Audi', 'Opel', 'Subaru', 'Mitsubishi'] },
+    { k: 'mc', q: 'Wofür steht BMW?', a: ['Bayerische Motoren Werke', 'Berliner Motoren Werke', 'Bayerische Maschinen Werke', 'Bremer Motorwagen Werke'] },
+    { k: 'mc', q: 'In welcher Stadt hat Porsche seinen Hauptsitz?', a: ['Stuttgart', 'München', 'Wolfsburg', 'Ingolstadt'] },
+    { k: 'mc', q: 'In welcher Stadt hat Volkswagen seinen Hauptsitz?', a: ['Wolfsburg', 'Hannover', 'Braunschweig', 'Emden'] },
+    { k: 'mc', q: 'Wer meldete 1886 das erste Automobil zum Patent an?', a: ['Carl Benz', 'Gottlieb Daimler', 'Henry Ford', 'Rudolf Diesel'] },
+    { k: 'mc', q: 'Wer unternahm 1888 die erste Fernfahrt mit einem Auto?', a: ['Bertha Benz', 'Carl Benz', 'Gottlieb Daimler', 'Henry Ford'] },
+    { k: 'mc', q: 'Welches Auto wurde als „Tin Lizzie“ am Fließband berühmt?', a: ['Ford Model T', 'VW Käfer', 'Fiat 500', 'Citroën 2CV'] },
+    { k: 'mc', q: 'Welches Auto ist das meistverkaufte Modell aller Zeiten?', a: ['Toyota Corolla', 'VW Käfer', 'VW Golf', 'Ford Model T'] },
+    { k: 'mc', q: 'Was bedeutet ein „H“ am Ende eines deutschen Kennzeichens?', a: ['Historisches Fahrzeug (Oldtimer)', 'Hybridauto', 'Handwerkerfahrzeug', 'Halter wohnt in Hamburg'] },
+    { k: 'mc', q: 'Aus welchem Land stammt die Marke Škoda?', a: ['Tschechien', 'Slowakei', 'Polen', 'Ungarn'] },
+    { k: 'mc', q: 'Wie heißt das sprechende Auto in „Knight Rider“?', a: ['K.I.T.T.', 'Herbie', 'Bumblebee', 'General Lee'] },
+    { k: 'mc', q: 'Welches Auto ist „Herbie“?', a: ['Ein VW Käfer', 'Ein Mini', 'Ein Fiat 500', 'Ein Ford Mustang'] },
+    { k: 'mc', q: 'Wofür steht ABS?', a: ['Antiblockiersystem', 'Automatisches Bremssystem', 'Anti-Bremsschlupf', 'Abstandsbremssensor'] },
+    { k: 'mc', q: 'Wie viele Zacken hat der Mercedes-Stern?', a: ['3', '4', '5', '6'] },
+    { k: 'mc', q: 'Welches Auto nannte man in der DDR liebevoll „Rennpappe“?', a: ['Trabant', 'Wartburg', 'Lada', 'Barkas'] },
+    { k: 'mc', q: 'Wie lange dauert das berühmte Rennen von Le Mans?', a: ['24 Stunden', '12 Stunden', '6 Stunden', '48 Stunden'] },
+    { k: 'mc', q: 'Was passiert beim Aquaplaning?', a: ['Die Reifen schwimmen auf Wasser auf', 'Das Auto zieht Wasser in den Motor', 'Die Bremsen frieren ein', 'Die Scheibenwischer fallen aus'] },
+
+    { k: 'emoji', p: 'Welche Automarke ist das?', e: '🐎🇮🇹🏎️', a: ['Ferrari', 'Lamborghini', 'Maserati', 'Alfa Romeo'] },
+    { k: 'emoji', p: 'Welche Automarke ist das?', e: '🦁🇫🇷', a: ['Peugeot', 'Renault', 'Citroën', 'Alpine'] },
+    { k: 'emoji', p: 'Welche Automarke ist das?', e: '🐆🇬🇧', a: ['Jaguar', 'Aston Martin', 'Bentley', 'Rolls-Royce'] },
+    { k: 'emoji', p: 'Welche Automarke ist das?', e: '🔱🇮🇹', a: ['Maserati', 'Ferrari', 'Alfa Romeo', 'Fiat'] },
+    { k: 'emoji', p: 'Welche Automarke ist das?', e: '⭐⭐⭐⭐⭐⭐🔵', a: ['Subaru', 'Mitsubishi', 'Mercedes-Benz', 'Chevrolet'] },
+    { k: 'emoji', p: 'Welches Auto ist das?', e: '🐞🚗🇩🇪', a: ['VW Käfer', 'Fiat 500', 'Mini', 'Trabant'] },
+    { k: 'emoji', p: 'Welche Automarke ist das?', e: '⚡🚗🇺🇸', a: ['Tesla', 'Ford', 'Chevrolet', 'Cadillac'] },
+
+    { k: 'quote', q: '„Vorsprung durch Technik“', p: 'Welche Marke wirbt damit?', a: ['Audi', 'BMW', 'Mercedes-Benz', 'Porsche'] },
+    { k: 'quote', q: '„Freude am Fahren“', p: 'Welche Marke wirbt damit?', a: ['BMW', 'Audi', 'Opel', 'Mazda'] },
+    { k: 'quote', q: '„Das Beste oder nichts“', p: 'Welche Marke wirbt damit?', a: ['Mercedes-Benz', 'BMW', 'Audi', 'Porsche'] },
+    { k: 'quote', q: '„Nichts ist unmöglich.“', p: 'Welche Marke wirbt damit?', a: ['Toyota', 'Honda', 'Nissan', 'Hyundai'] },
+    { k: 'quote', q: '„Umparken im Kopf“', p: 'Welche Marke wirbt damit?', a: ['Opel', 'Ford', 'Volkswagen', 'Seat'] },
+
+    { k: 'year', q: 'In welchem Jahr meldete Carl Benz seinen Motorwagen zum Patent an?', y: 1886 },
+    { k: 'year', q: 'In welchem Jahr kam das Ford Model T auf den Markt?', y: 1908 },
+    { k: 'year', q: 'In welchem Jahr kam der erste VW Golf auf den Markt?', y: 1974 },
+    { k: 'year', q: 'In welchem Jahr wurde in Deutschland die Anschnallpflicht auf den Vordersitzen eingeführt?', y: 1976 },
+    { k: 'year', q: 'In welchem Jahr wurde die erste kreuzungsfreie Autostraße Köln–Bonn eröffnet?', y: 1932 }
+  ]
 }];
