@@ -283,7 +283,7 @@
     if (s.phase === 'question' && s.q) {
       if (s.q.answered) {
         app.innerHTML = head() + '<div class="center"><div class="big-emoji">✅</div><h1>Antwort gesendet!</h1>' +
-          '<div class="muted">Mal sehen, ob\'s stimmt …</div>' + vipNext('Auflösen ⏭') + '</div>';
+          '<div class="muted">Mal sehen, ob\'s stimmt …<br>Aufgedeckt wird, sobald alle geantwortet haben oder die Zeit um ist.</div></div>';
         bindNext();
         return;
       }

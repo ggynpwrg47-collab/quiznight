@@ -407,8 +407,8 @@
 
   function skip() {
     if (paused) return;
-    if (phase === 'question') endQuestion();
-    else if (phase === 'reveal') showScores();
+    // Eine laufende Frage wird nie per Knopf beendet, nur automatisch
+    if (phase === 'reveal') showScores();
     else if (phase === 'scores') nextQuestion();
   }
 
