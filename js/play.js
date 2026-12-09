@@ -217,14 +217,6 @@
     };
   }
 
-  function vipNext(label) {
-    return state.vip ? '<button class="btn ghost" id="next" style="margin-top:12px">' + (label || 'Weiter ⏭') + '</button>' : '';
-  }
-  function bindNext() {
-    var n = document.getElementById('next');
-    if (n) n.onclick = function () { send({ t: 'next' }); };
-  }
-
   function render() {
     if (editing) return;
     renderScreen();
@@ -284,7 +276,6 @@
       if (s.q.answered) {
         app.innerHTML = head() + '<div class="center"><div class="big-emoji">✅</div><h1>Antwort gesendet!</h1>' +
           '<div class="muted">Mal sehen, ob\'s stimmt …<br>Aufgedeckt wird, sobald alle geantwortet haben oder die Zeit um ist.</div></div>';
-        bindNext();
         return;
       }
       if (s.q.kind === 'year') return renderYear();
@@ -314,15 +305,13 @@
       app.innerHTML = head() + '<div class="center"><div class="big-emoji">' + icon + '</div>' + title +
         '<div class="pts-gain">+' + r.gain + '</div>' +
         '<div class="muted">Richtig: <b>' + esc(r.solution) + '</b></div>' +
-        '<div class="muted">Du bist auf Platz ' + s.rank + '</div>' + vipNext() + '</div>';
-      bindNext();
+        '<div class="muted">Du bist auf Platz ' + s.rank + '</div>' + '</div>';
       return;
     }
 
     if (s.phase === 'scores') {
       app.innerHTML = head() + '<div class="center"><div class="big-emoji">📊</div><h1>Platz ' + s.rank + '</h1>' +
-        '<div class="muted">' + s.me.score + ' Punkte · Frage ' + s.num + ' von ' + s.total + ' geschafft</div>' + vipNext() + '</div>';
-      bindNext();
+        '<div class="muted">' + s.me.score + ' Punkte · Frage ' + s.num + ' von ' + s.total + ' geschafft</div>' + '</div>';
       return;
     }
 

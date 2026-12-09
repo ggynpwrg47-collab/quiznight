@@ -182,8 +182,6 @@
       startGame(n);
     } else if (msg.t === 'answer' && phase === 'question' && !paused) {
       submitAnswer(player, msg);
-    } else if (msg.t === 'next' && isVip && !paused) {
-      skip();
     } else if (msg.t === 'pause') {
       pause();
     } else if (msg.t === 'resume') {
@@ -403,13 +401,6 @@
     players.forEach(function (p) { p.score = 0; p.answer = null; });
     render();
     broadcast();
-  }
-
-  function skip() {
-    if (paused) return;
-    // Eine laufende Frage wird nie per Knopf beendet, nur automatisch
-    if (phase === 'reveal') showScores();
-    else if (phase === 'scores') nextQuestion();
   }
 
   /* ------------------------------------------------------------ Pause */
@@ -674,7 +665,6 @@
       if (paused) resume();
       else if (phase === 'lobby' && connected().length) startGame(15);
       else if (phase === 'final') backToLobby();
-      else skip();
     } else if (k === 'f' || k === 'F') {
       if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
     }
