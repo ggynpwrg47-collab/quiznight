@@ -185,7 +185,9 @@
     var s = state;
     if (s.phase === 'lobby') {
       var catsHtml = s.vip
-        ? '<div class="muted">Kategorien</div><div class="cat-grid">' + s.catsAll.map(function (c) {
+        ? '<div class="cat-head"><span class="muted">Kategorien (' + s.cats.length + '/' + s.catsAll.length + ')</span>' +
+          '<button id="allCats">' + (s.cats.length === s.catsAll.length ? 'Nur eine' : 'Alle') + '</button></div>' +
+          '<div class="cat-grid">' + s.catsAll.map(function (c) {
             return '<button data-c="' + c.id + '"' + (s.cats.indexOf(c.id) >= 0 ? ' class="sel"' : '') + '>' + c.icon + ' ' + esc(c.title) + '</button>';
           }).join('') + '</div>'
         : '<div class="muted">Kategorien: ' + s.catsAll.filter(function (c) { return s.cats.indexOf(c.id) >= 0; })
@@ -199,6 +201,13 @@
         : '<div class="muted">Warte, bis die Spielleitung startet …</div>';
       app.innerHTML = head() + '<div class="center"><div class="big-emoji">' + esc(s.me.avatar) + '</div>' +
         '<h1>Du bist dabei!</h1><div class="muted">Schau auf den Fernseher 📺</div>' + catsHtml + ctrl + '</div>';
+      var all = document.getElementById('allCats');
+      if (all) all.onclick = function () {
+        var cats = s.cats.length === s.catsAll.length ? [s.catsAll[0].id] : s.catsAll.map(function (c) { return c.id; });
+        s.cats = cats;
+        send({ t: 'cats', cats: cats });
+        render();
+      };
       var cb = app.querySelectorAll('.cat-grid button');
       for (var c = 0; c < cb.length; c++) {
         cb[c].onclick = function () {

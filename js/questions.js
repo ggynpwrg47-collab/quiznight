@@ -511,4 +511,328 @@ var QUESTION_PACKS = [{
     { k: 'year', q: 'In welchem Jahr startete „Breaking Bad“?', y: 2008 },
     { k: 'year', q: 'In welchem Jahr lief „Wer wird Millionär?“ zum ersten Mal in Deutschland?', y: 1999 }
   ]
+},
+
+/* ======================================================================= */
+{
+  id: 'essen',
+  title: 'Essen & Trinken',
+  icon: '🍕',
+  questions: [
+    { k: 'mc', q: 'Aus welchem Land stammt Feta?', a: ['Griechenland', 'Türkei', 'Bulgarien', 'Zypern'] },
+    { k: 'mc', q: 'Welches Gewürz gilt als das teuerste der Welt?', a: ['Safran', 'Vanille', 'Kardamom', 'Zimt'] },
+    { k: 'mc', q: 'Aus welcher Pflanze wird Tequila hergestellt?', a: ['Agave', 'Kaktus', 'Zuckerrohr', 'Mais'] },
+    { k: 'mc', q: 'Was ist die Hauptzutat von Hummus?', a: ['Kichererbsen', 'Linsen', 'Sesam', 'Bohnen'] },
+    { k: 'mc', q: 'Welche Nuss steckt in Nutella?', a: ['Haselnuss', 'Mandel', 'Walnuss', 'Erdnuss'] },
+    { k: 'mc', q: 'Womit wird Sushi-Reis gewürzt?', a: ['Reisessig', 'Sojasoße', 'Sake', 'Zitronensaft'] },
+    { k: 'mc', q: 'Was bedeutet „al dente“ wörtlich?', a: ['Für den Zahn', 'Mit Biss', 'Auf italienische Art', 'Nicht zu weich'] },
+    { k: 'mc', q: 'Welche Frucht gehört neben Kokos in eine Piña Colada?', a: ['Ananas', 'Mango', 'Banane', 'Maracuja'] },
+    { k: 'mc', q: 'Aus welcher Milch wird echter „Mozzarella di Bufala“ gemacht?', a: ['Büffelmilch', 'Ziegenmilch', 'Schafsmilch', 'Kuhmilch'] },
+    { k: 'mc', q: 'Was ist Kimchi?', a: ['Fermentierter Kohl aus Korea', 'Japanische Nudelsuppe', 'Chinesische Teigtasche', 'Thailändisches Curry'] },
+    { k: 'mc', q: 'Welche Stadt ist berühmt für ihr Marzipan?', a: ['Lübeck', 'Nürnberg', 'Aachen', 'Dresden'] },
+    { k: 'mc', q: 'Was bekommt man in Köln, wenn man einen „Halven Hahn“ bestellt?', a: ['Ein Roggenbrötchen mit Käse', 'Ein halbes Hähnchen', 'Ein kleines Kölsch', 'Eine Bratwurst'] },
+    { k: 'mc', q: 'In welchem Land wird pro Kopf am meisten Kaffee getrunken?', a: ['Finnland', 'Italien', 'USA', 'Brasilien'] },
+    { k: 'mc', q: 'Woher stammt der Kakaobaum ursprünglich?', a: ['Mittel- und Südamerika', 'Westafrika', 'Indien', 'Indonesien'] },
+    { k: 'mc', q: 'Was ist der grüne „Wasabi“ in den meisten Sushi-Restaurants in Wirklichkeit?', a: ['Gefärbter Meerrettich', 'Avocadocreme', 'Erbsenpüree', 'Grüner Senf aus Algen'] },
+    { k: 'mc', q: 'Welcher Cocktail besteht aus Rum, Limette, Minze, Zucker und Soda?', a: ['Mojito', 'Caipirinha', 'Daiquiri', 'Cuba Libre'] },
+    { k: 'mc', q: 'Welches Gewürz gibt der Paella ihre gelbe Farbe?', a: ['Safran', 'Kurkuma', 'Paprika', 'Curry'] },
+    { k: 'mc', q: 'Welcher Schweizer Käse ist für seine großen Löcher bekannt?', a: ['Emmentaler', 'Gruyère', 'Appenzeller', 'Tilsiter'] },
+
+    { k: 'emoji', p: 'Welches Gericht ist das?', e: '🍝🥓🥚🧀', a: ['Spaghetti Carbonara', 'Spaghetti Bolognese', 'Aglio e Olio', 'Lasagne'] },
+    { k: 'emoji', p: 'Welches Gericht ist das?', e: '🍕🍍🍖', a: ['Pizza Hawaii', 'Pizza Margherita', 'Pizza Diavola', 'Pizza Quattro Formaggi'] },
+    { k: 'emoji', p: 'Welches Gericht ist das?', e: '🥩🍋🥔🇦🇹', a: ['Wiener Schnitzel', 'Cordon bleu', 'Jägerschnitzel', 'Frikadelle'] },
+    { k: 'emoji', p: 'Welches Gericht ist das?', e: '🌭🍅🌶️🍟', a: ['Currywurst', 'Hot Dog', 'Bratwurst', 'Weißwurst'] },
+    { k: 'emoji', p: 'Welches Gericht ist das?', e: '🍎🥧🌀', a: ['Apfelstrudel', 'Apple Pie', 'Kaiserschmarrn', 'Zimtschnecke'] },
+    { k: 'emoji', p: 'Welches Gericht ist das?', e: '🧀🫕🍞🇨🇭', a: ['Käsefondue', 'Raclette', 'Käsespätzle', 'Flammkuchen'] },
+    { k: 'emoji', p: 'Welches Gericht ist das?', e: '🥘🦐🍚🇪🇸', a: ['Paella', 'Risotto', 'Jambalaya', 'Bibimbap'] },
+    { k: 'emoji', p: 'Welches Gericht ist das?', e: '🥑🍋🧅🌶️', a: ['Guacamole', 'Salsa', 'Hummus', 'Tzatziki'] },
+
+    { k: 'quote', q: '„… macht Kinder froh und Erwachsene ebenso.“', p: 'Welche Marke wirbt damit?', a: ['Haribo', 'Katjes', 'Trolli', 'Milka'] },
+    { k: 'quote', q: '„Quadratisch. Praktisch. Gut.“', p: 'Welche Marke wirbt damit?', a: ['Ritter Sport', 'Milka', 'Toblerone', 'Kinder Schokolade'] },
+    { k: 'quote', q: '„Die zarteste Versuchung, seit es Schokolade gibt.“', p: 'Welche Marke wirbt damit?', a: ['Milka', 'Lindt', 'Ritter Sport', 'Merci'] },
+    { k: 'quote', q: '„… verleiht Flügel.“', p: 'Welche Marke wirbt damit?', a: ['Red Bull', 'Monster', 'Rockstar', 'Coca-Cola'] },
+    { k: 'quote', q: '„Ich liebe es.“', p: 'Welche Marke wirbt damit?', a: ['McDonald\'s', 'Burger King', 'KFC', 'Subway'] },
+
+    { k: 'year', q: 'In welchem Jahr wurde das bayerische Reinheitsgebot für Bier erlassen?', y: 1516 },
+    { k: 'year', q: 'In welchem Jahr eröffnete die erste McDonald\'s-Filiale in Deutschland?', y: 1971 },
+    { k: 'year', q: 'In welchem Jahr erfand Herta Heuwer in Berlin die Currywurst?', y: 1949 },
+    { k: 'year', q: 'In welchem Jahr kam Nutella auf den Markt?', y: 1964 },
+    { k: 'year', q: 'In welchem Jahr wurde Fanta in Deutschland erfunden?', y: 1940 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'geo',
+  title: 'Geografie & Reisen',
+  icon: '🌍',
+  questions: [
+    { k: 'mc', q: 'Was ist die Hauptstadt von Australien?', a: ['Canberra', 'Sydney', 'Melbourne', 'Perth'] },
+    { k: 'mc', q: 'Was ist die Hauptstadt von Kanada?', a: ['Ottawa', 'Toronto', 'Montréal', 'Vancouver'] },
+    { k: 'mc', q: 'Welcher Fluss hat die längste Strecke innerhalb Deutschlands?', a: ['Rhein', 'Donau', 'Elbe', 'Main'] },
+    { k: 'mc', q: 'Welches Land hat die meisten Einwohner?', a: ['Indien', 'China', 'USA', 'Indonesien'] },
+    { k: 'mc', q: 'Welches ist das kleinste Land der Welt?', a: ['Vatikanstadt', 'Monaco', 'San Marino', 'Liechtenstein'] },
+    { k: 'mc', q: 'In welchem Land liegt Machu Picchu?', a: ['Peru', 'Bolivien', 'Chile', 'Mexiko'] },
+    { k: 'mc', q: 'Welche Stadt liegt auf zwei Kontinenten?', a: ['Istanbul', 'Kairo', 'Athen', 'Moskau'] },
+    { k: 'mc', q: 'Welches ist flächenmäßig das größte deutsche Bundesland?', a: ['Bayern', 'Niedersachsen', 'Nordrhein-Westfalen', 'Baden-Württemberg'] },
+    { k: 'mc', q: 'Welches ist die größte Wüste der Welt?', a: ['Die Antarktis', 'Die Sahara', 'Die Gobi', 'Die Arabische Wüste'] },
+    { k: 'mc', q: 'Welches Land schenkte den USA die Freiheitsstatue?', a: ['Frankreich', 'Großbritannien', 'Spanien', 'Italien'] },
+    { k: 'mc', q: 'Welches Land hat die meisten Inseln?', a: ['Schweden', 'Indonesien', 'Philippinen', 'Griechenland'] },
+    { k: 'mc', q: 'Welcher Regierungssitz liegt am höchsten über dem Meer?', a: ['La Paz', 'Quito', 'Bogotá', 'Kathmandu'] },
+    { k: 'mc', q: 'Durch wie viele Länder fließt die Donau?', a: ['10', '6', '8', '12'] },
+    { k: 'mc', q: 'Welche dieser Inseln gehört zu Dänemark?', a: ['Grönland', 'Island', 'Spitzbergen', 'Shetland'] },
+    { k: 'mc', q: 'Welche Sprache spricht man in Brasilien?', a: ['Portugiesisch', 'Spanisch', 'Brasilianisch', 'Französisch'] },
+    { k: 'mc', q: 'Wie heißt die Währung in Polen?', a: ['Złoty', 'Forint', 'Krone', 'Lew'] },
+    { k: 'mc', q: 'Welcher ist der größte Ozean?', a: ['Pazifik', 'Atlantik', 'Indischer Ozean', 'Arktischer Ozean'] },
+    { k: 'mc', q: 'Wie heißt der höchste Berg Afrikas?', a: ['Kilimandscharo', 'Mount Kenya', 'Atlas', 'Ruwenzori'] },
+    { k: 'mc', q: 'Welches Land hat die Form eines langen, schmalen Streifens an der Westküste Südamerikas?', a: ['Chile', 'Peru', 'Argentinien', 'Ecuador'] },
+
+    { k: 'emoji', p: 'Welche Stadt ist das?', e: '🗼🥐🎨', a: ['Paris', 'Brüssel', 'Lyon', 'Montréal'] },
+    { k: 'emoji', p: 'Welche Stadt ist das?', e: '🎡🫖💂', a: ['London', 'Edinburgh', 'Dublin', 'Kopenhagen'] },
+    { k: 'emoji', p: 'Welches Land ist das?', e: '🚲🌷🧀', a: ['Niederlande', 'Belgien', 'Dänemark', 'Schweiz'] },
+    { k: 'emoji', p: 'Welche Stadt ist das?', e: '🛵🏛️⛲🍝', a: ['Rom', 'Neapel', 'Athen', 'Mailand'] },
+    { k: 'emoji', p: 'Welches Land ist das?', e: '🦘🏄🐨', a: ['Australien', 'Neuseeland', 'Südafrika', 'Kanada'] },
+    { k: 'emoji', p: 'Welche Stadt ist das?', e: '🗽🍎🚕', a: ['New York', 'Chicago', 'Los Angeles', 'Boston'] },
+    { k: 'emoji', p: 'Welche Stadt ist das?', e: '🍺🥨⛪⚽', a: ['München', 'Köln', 'Wien', 'Nürnberg'] },
+    { k: 'emoji', p: 'Welches Land ist das?', e: '🌋🧊♨️🐴', a: ['Island', 'Norwegen', 'Grönland', 'Neuseeland'] },
+    { k: 'emoji', p: 'Welche Stadt ist das?', e: '🚤🎭🌉🕊️', a: ['Venedig', 'Amsterdam', 'Florenz', 'Brügge'] },
+
+    { k: 'quote', q: '„Big Apple“', p: 'Welche Stadt hat diesen Spitznamen?', a: ['New York', 'Los Angeles', 'Chicago', 'San Francisco'] },
+    { k: 'quote', q: '„Elbflorenz“', p: 'Welche Stadt hat diesen Spitznamen?', a: ['Dresden', 'Hamburg', 'Magdeburg', 'Meißen'] },
+    { k: 'quote', q: '„Die Ewige Stadt“', p: 'Welche Stadt hat diesen Spitznamen?', a: ['Rom', 'Athen', 'Jerusalem', 'Istanbul'] },
+    { k: 'quote', q: '„Mainhattan“', p: 'Welche Stadt hat diesen Spitznamen?', a: ['Frankfurt am Main', 'Würzburg', 'Offenbach', 'Mainz'] },
+    { k: 'quote', q: '„The Big Easy“', p: 'Welche Stadt hat diesen Spitznamen?', a: ['New Orleans', 'Miami', 'Las Vegas', 'Nashville'] },
+
+    { k: 'year', q: 'In welchem Jahr erreichte Kolumbus Amerika?', y: 1492 },
+    { k: 'year', q: 'In welchem Jahr wurde das Euro-Bargeld eingeführt?', y: 2002 },
+    { k: 'year', q: 'In welchem Jahr eröffnete der Flughafen BER endlich?', y: 2020 },
+    { k: 'year', q: 'In welchem Jahr wurde der Kölner Dom fertiggestellt?', y: 1880 },
+    { k: 'year', q: 'In welchem Jahr wurde der Panamakanal eröffnet?', y: 1914 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'retro',
+  title: '80er, 90er & 2000er',
+  icon: '📼',
+  questions: [
+    { k: 'mc', q: 'Welches elektronische Haustier musste man in den 90ern füttern und pflegen?', a: ['Tamagotchi', 'Furby', 'Digimon', 'Poo-Chi'] },
+    { k: 'mc', q: 'Welcher Messenger machte „Uh-oh“, wenn eine Nachricht kam?', a: ['ICQ', 'MSN Messenger', 'AIM', 'Skype'] },
+    { k: 'mc', q: 'Welches Handy galt als praktisch unkaputtbar?', a: ['Nokia 3310', 'Motorola Razr', 'Siemens S35', 'Sony Ericsson T610'] },
+    { k: 'mc', q: 'Welcher Würfel war in den 80ern Kult?', a: ['Rubik\'s Cube', 'Magic 8 Ball', 'Tetris-Würfel', 'Jenga-Würfel'] },
+    { k: 'mc', q: 'Wie hieß das deutsche soziale Netzwerk für Schülerinnen und Schüler?', a: ['SchülerVZ', 'StudiVZ', 'Lokalisten', 'wer-kennt-wen'] },
+    { k: 'mc', q: 'Womit spulte man eine Kassette ohne Rekorder zurück?', a: ['Mit einem Bleistift', 'Mit einer Gabel', 'Mit einem Strohhalm', 'Mit einem Föhn'] },
+    { k: 'mc', q: 'In welcher Boyband sang Robbie Williams?', a: ['Take That', 'Boyzone', 'Westlife', 'NSYNC'] },
+    { k: 'mc', q: 'Welche Girlband entstand 2000 bei „Popstars“?', a: ['No Angels', 'Monrose', 'Tic Tac Toe', 'Preluders'] },
+    { k: 'mc', q: 'Wer gewann die erste Staffel von „Deutschland sucht den Superstar“?', a: ['Alexander Klaws', 'Daniel Küblböck', 'Mark Medlock', 'Tobias Regner'] },
+    { k: 'mc', q: 'Welche Firma brachte den Walkman heraus?', a: ['Sony', 'Panasonic', 'Philips', 'Grundig'] },
+    { k: 'mc', q: 'In welcher Serie spielte Will Smith einen Jugendlichen aus Philadelphia?', a: ['Der Prinz von Bel-Air', 'California High School', 'Beverly Hills, 90210', 'Eine schrecklich nette Familie'] },
+    { k: 'mc', q: 'Wofür stand „Y2K“?', a: ['Das Jahr-2000-Problem bei Computern', 'Eine Spielkonsole', 'Eine Boyband', 'Ein Computervirus'] },
+    { k: 'mc', q: 'Welches plüschige Spielzeug sprach „Furbisch“?', a: ['Furby', 'Tamagotchi', 'Teddy Ruxpin', 'Poo-Chi'] },
+    { k: 'mc', q: 'Welches Brausepulver leckte man in den 80ern direkt aus der Tüte?', a: ['Ahoj-Brause', 'Capri-Sonne', 'Tri Top', 'Sunkist'] },
+
+    { k: 'emoji', p: 'Welcher Hit ist das?', e: '🍅🥫💃', a: ['The Ketchup Song (Aserejé)', 'Macarena', 'Mambo No. 5', 'Lambada'] },
+    { k: 'emoji', p: 'Welcher Hit ist das?', e: '🐸🏍️💨', a: ['Axel F (Crazy Frog)', 'Ding-Dong Song', 'Schnappi', 'Gummy Bear Song'] },
+    { k: 'emoji', p: 'Welcher Hit ist das?', e: '🎺💃5️⃣', a: ['Mambo No. 5', 'Macarena', 'Lambada', 'Livin\' la Vida Loca'] },
+    { k: 'emoji', p: 'Welcher Hit ist das?', e: '🐊👶🎶', a: ['Schnappi, das kleine Krokodil', 'Axel F', 'Gummibärchen', 'Ententanz'] },
+    { k: 'emoji', p: 'Welches Kultspielzeug ist das?', e: '🐣📟💀', a: ['Tamagotchi', 'Furby', 'Game Boy', 'Pager'] },
+    { k: 'emoji', p: 'Welcher Hit ist das?', e: '👱‍♀️🎀🌍', a: ['Barbie Girl', 'Spice Up Your Life', 'Blue (Da Ba Dee)', 'Doctor Jones'] },
+
+    { k: 'quote', q: '„What is love? Baby, don\'t hurt me …“', p: 'Wer singt das?', a: ['Haddaway', 'Dr. Alban', 'Snap!', 'Culture Beat'] },
+    { k: 'quote', q: '„Hey, Macarena!“', p: 'Wer singt das?', a: ['Los del Río', 'Las Ketchup', 'Lou Bega', 'Ricky Martin'] },
+    { k: 'quote', q: '„MMMBop, ba duba dop …“', p: 'Wer singt das?', a: ['Hanson', 'Backstreet Boys', 'Aqua', 'Spice Girls'] },
+    { k: 'quote', q: '„Anton aus Tirol …“', p: 'Wer singt das?', a: ['DJ Ötzi', 'Mickie Krause', 'Peter Wackel', 'Jürgen Drews'] },
+    { k: 'quote', q: '„Hit me baby one more time …“', p: 'Wer singt das?', a: ['Britney Spears', 'Christina Aguilera', 'Jessica Simpson', 'Mandy Moore'] },
+    { k: 'quote', q: '„I\'m a Barbie girl, in a Barbie world …“', p: 'Wer singt das?', a: ['Aqua', 'Vengaboys', 'Eiffel 65', 'Spice Girls'] },
+
+    { k: 'year', q: 'In welchem Jahr kam der Game Boy in Japan auf den Markt?', y: 1989 },
+    { k: 'year', q: 'In welchem Jahr lief „Deutschland sucht den Superstar“ zum ersten Mal?', y: 2002 },
+    { k: 'year', q: 'In welchem Jahr kam das Nokia 3310 auf den Markt?', y: 2000 },
+    { k: 'year', q: 'In welchem Jahr kam das Tamagotchi in Japan auf den Markt?', y: 1996 },
+    { k: 'year', q: 'In welchem Jahr wurde Facebook gegründet?', y: 2004 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'tiere',
+  title: 'Tierwelt',
+  icon: '🐾',
+  questions: [
+    { k: 'mc', q: 'Welches ist das größte Tier, das je gelebt hat?', a: ['Blauwal', 'Argentinosaurus', 'Pottwal', 'Walhai'] },
+    { k: 'mc', q: 'Welches Landtier ist am schnellsten?', a: ['Gepard', 'Gabelbock', 'Löwe', 'Springbock'] },
+    { k: 'mc', q: 'Wie lange ist eine Elefantenkuh ungefähr trächtig?', a: ['22 Monate', '9 Monate', '14 Monate', '30 Monate'] },
+    { k: 'mc', q: 'Welches Säugetier legt Eier?', a: ['Schnabeltier', 'Gürteltier', 'Faultier', 'Igel'] },
+    { k: 'mc', q: 'Wie viele Augen hat eine Honigbiene?', a: ['5', '2', '4', '6'] },
+    { k: 'mc', q: 'Welches Tier hat den stärksten gemessenen Biss?', a: ['Leistenkrokodil', 'Weißer Hai', 'Löwe', 'Nilpferd'] },
+    { k: 'mc', q: 'Welche Farbe hat die Haut eines Eisbären?', a: ['Schwarz', 'Weiß', 'Rosa', 'Grau'] },
+    { k: 'mc', q: 'Welches Tier kann seinen Kopf um bis zu 270 Grad drehen?', a: ['Eule', 'Chamäleon', 'Giraffe', 'Flamingo'] },
+    { k: 'mc', q: 'Wie heißt das Junge eines Kängurus?', a: ['Joey', 'Kitz', 'Welpe', 'Fohlen'] },
+    { k: 'mc', q: 'Welches Tier ist das Wappentier Schottlands?', a: ['Einhorn', 'Löwe', 'Hirsch', 'Drache'] },
+    { k: 'mc', q: 'Wie viele Magenabteilungen hat eine Kuh?', a: ['4', '1', '2', '6'] },
+    { k: 'mc', q: 'Welche Hunderasse hat eine blau-schwarze Zunge?', a: ['Chow-Chow', 'Mops', 'Dalmatiner', 'Husky'] },
+    { k: 'mc', q: 'Welcher Vogel legt die größten Eier?', a: ['Strauß', 'Emu', 'Albatros', 'Kondor'] },
+    { k: 'mc', q: 'Welches ist der größte Fisch der Welt?', a: ['Walhai', 'Weißer Hai', 'Riesenmanta', 'Mondfisch'] },
+    { k: 'mc', q: 'Wie nennt man männliche Bienen?', a: ['Drohnen', 'Arbeiter', 'Hummeln', 'Wächter'] },
+    { k: 'mc', q: 'Was ist ein Axolotl?', a: ['Ein Schwanzlurch', 'Ein Fisch', 'Eine Echse', 'Ein Krebs'] },
+    { k: 'mc', q: 'Welches Wirbeltier kann über 400 Jahre alt werden?', a: ['Grönlandhai', 'Riesenschildkröte', 'Elefant', 'Papagei'] },
+    { k: 'mc', q: 'Welches dieser Tiere ist KEIN Säugetier?', a: ['Pinguin', 'Delfin', 'Fledermaus', 'Wal'] },
+    { k: 'mc', q: 'Welcher Vogel kann als einziger auch rückwärts fliegen?', a: ['Kolibri', 'Schwalbe', 'Specht', 'Falke'] },
+
+    { k: 'emoji', p: 'Welches Tier ist gemeint?', e: '🦎🎨👀', a: ['Chamäleon', 'Gecko', 'Leguan', 'Waran'] },
+    { k: 'emoji', p: 'Welches Tier ist gemeint?', e: '🐟💡🌑', a: ['Anglerfisch', 'Clownfisch', 'Kugelfisch', 'Rochen'] },
+    { k: 'emoji', p: 'Welches Tier ist gemeint?', e: '🐟🎈☠️', a: ['Kugelfisch', 'Anglerfisch', 'Feuerfisch', 'Steinfisch'] },
+    { k: 'emoji', p: 'Welches Tier ist gemeint?', e: '🐴➕🫏', a: ['Maultier', 'Pony', 'Zebra', 'Lama'] },
+    { k: 'emoji', p: 'Was passiert hier?', e: '🐛➡️🦋', a: ['Metamorphose', 'Häutung', 'Mimikry', 'Fotosynthese'] },
+    { k: 'emoji', p: 'Welches Tier ist gemeint?', e: '🦘👶👜', a: ['Känguru', 'Koala', 'Opossum', 'Wombat'] },
+
+    { k: 'year', q: 'In welchem Jahr wurde das Klonschaf Dolly geboren?', y: 1996 },
+    { k: 'year', q: 'In welchem Jahr kam Eisbär Knut im Berliner Zoo zur Welt?', y: 2006 },
+    { k: 'year', q: 'In welchem Jahr sagte Krake Paul die Fußball-WM-Spiele voraus?', y: 2010 },
+    { k: 'year', q: 'In welchem Jahr flog die Hündin Laika ins All?', y: 1957 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'games',
+  title: 'Videospiele',
+  icon: '🎮',
+  questions: [
+    { k: 'mc', q: 'Wie heißt Marios Bruder?', a: ['Luigi', 'Wario', 'Toad', 'Yoshi'] },
+    { k: 'mc', q: 'Welchen Beruf hat Mario?', a: ['Klempner', 'Bäcker', 'Elektriker', 'Pizzabote'] },
+    { k: 'mc', q: 'Wie heißt der Held in „The Legend of Zelda“?', a: ['Link', 'Zelda', 'Ganon', 'Navi'] },
+    { k: 'mc', q: 'Welches Pokémon hat die Nummer 25?', a: ['Pikachu', 'Bisasam', 'Glumanda', 'Mew'] },
+    { k: 'mc', q: 'Welches Videospiel hat sich am häufigsten verkauft?', a: ['Minecraft', 'GTA V', 'Wii Sports', 'Super Mario Bros.'] },
+    { k: 'mc', q: 'In welchem Land wurde Tetris erfunden?', a: ['Sowjetunion', 'Japan', 'USA', 'Finnland'] },
+    { k: 'mc', q: 'Welche Firma stellt die PlayStation her?', a: ['Sony', 'Nintendo', 'Microsoft', 'Sega'] },
+    { k: 'mc', q: 'Welche Firma stellt die Xbox her?', a: ['Microsoft', 'Sony', 'Nintendo', 'Apple'] },
+    { k: 'mc', q: 'Was tut ein Creeper in Minecraft?', a: ['Er explodiert', 'Er klaut Blöcke', 'Er schießt Pfeile', 'Er teleportiert sich'] },
+    { k: 'mc', q: 'In welcher fiktiven Stadt spielt GTA V?', a: ['Los Santos', 'Liberty City', 'Vice City', 'San Fierro'] },
+    { k: 'mc', q: 'Wie heißt Marios Erzfeind?', a: ['Bowser', 'Wario', 'Ganon', 'Dr. Eggman'] },
+    { k: 'mc', q: 'In welcher Stadt findet jedes Jahr die Gamescom statt?', a: ['Köln', 'Leipzig', 'Berlin', 'Hamburg'] },
+    { k: 'mc', q: 'Was sammelt Sonic?', a: ['Ringe', 'Münzen', 'Sterne', 'Edelsteine'] },
+    { k: 'mc', q: 'Wie heißen die Verräter in „Among Us“?', a: ['Impostor', 'Spione', 'Saboteure', 'Aliens'] },
+    { k: 'mc', q: 'Welcher Panzer jagt in „Mario Kart“ gezielt den Erstplatzierten?', a: ['Der blaue', 'Der rote', 'Der grüne', 'Der goldene'] },
+    { k: 'mc', q: 'Wie heißt Marios Dinosaurier-Freund?', a: ['Yoshi', 'Rex', 'Dino', 'Birdo'] },
+
+    { k: 'emoji', p: 'Welches Spiel ist das?', e: '🍄👨‍🔧🐢', a: ['Super Mario', 'Sonic', 'Donkey Kong', 'Crash Bandicoot'] },
+    { k: 'emoji', p: 'Welches Spiel ist das?', e: '🟦🟨🟥🧱⬇️', a: ['Tetris', 'Candy Crush', 'Bejeweled', 'Minecraft'] },
+    { k: 'emoji', p: 'Welches Spiel ist das?', e: '⛏️🟫🧟', a: ['Minecraft', 'Terraria', 'Roblox', 'Fortnite'] },
+    { k: 'emoji', p: 'Welches Spiel ist das?', e: '🦔💍💨', a: ['Sonic the Hedgehog', 'Crash Bandicoot', 'Spyro', 'Rayman'] },
+    { k: 'emoji', p: 'Welches Spiel ist das?', e: '⚡🐭🔴⚪', a: ['Pokémon', 'Digimon', 'Yu-Gi-Oh!', 'Animal Crossing'] },
+    { k: 'emoji', p: 'Welches Spiel ist das?', e: '🚗🔫🌴💰', a: ['Grand Theft Auto', 'Need for Speed', 'Mafia', 'Watch Dogs'] },
+    { k: 'emoji', p: 'Welches Spiel ist das?', e: '🟡👻🍒', a: ['Pac-Man', 'Space Invaders', 'Frogger', 'Donkey Kong'] },
+    { k: 'emoji', p: 'Welches Spiel ist das?', e: '🏝️🦝🍑🏠', a: ['Animal Crossing', 'Stardew Valley', 'Die Sims', 'Harvest Moon'] },
+    { k: 'emoji', p: 'Welches Spiel ist das?', e: '🏠👨‍👩‍👧💎', a: ['Die Sims', 'Animal Crossing', 'SimCity', 'Second Life'] },
+
+    { k: 'quote', q: '„It\'s-a me, Mario!“', p: 'Wer sagt das?', a: ['Mario', 'Luigi', 'Wario', 'Toad'] },
+    { k: 'quote', q: '„Hey! Listen!“', p: 'Wer nervt Link damit?', a: ['Navi', 'Zelda', 'Tingle', 'Epona'] },
+    { k: 'quote', q: '„The cake is a lie.“', p: 'Aus welchem Spiel stammt das?', a: ['Portal', 'Half-Life', 'BioShock', 'Fallout'] },
+    { k: 'quote', q: '„War. War never changes.“', p: 'Aus welchem Spiel stammt das?', a: ['Fallout', 'Call of Duty', 'Battlefield', 'Gears of War'] },
+    { k: 'quote', q: '„Finish him!“', p: 'Aus welchem Spiel stammt das?', a: ['Mortal Kombat', 'Street Fighter', 'Tekken', 'Super Smash Bros.'] },
+    { k: 'quote', q: '„Gotta catch \'em all!“', p: 'Wessen Slogan ist das?', a: ['Pokémon', 'Digimon', 'Tamagotchi', 'Yu-Gi-Oh!'] },
+
+    { k: 'year', q: 'In welchem Jahr erschien „Pong“?', y: 1972 },
+    { k: 'year', q: 'In welchem Jahr erschien „Super Mario Bros.“?', y: 1985 },
+    { k: 'year', q: 'In welchem Jahr kam die erste PlayStation in Japan heraus?', y: 1994 },
+    { k: 'year', q: 'In welchem Jahr wurde Tetris erfunden?', y: 1984 },
+    { k: 'year', q: 'In welchem Jahr erschienen die ersten Pokémon-Spiele in Japan?', y: 1996 },
+    { k: 'year', q: 'In welchem Jahr erschien „Fortnite“?', y: 2017 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'buecher',
+  title: 'Bücher & Märchen',
+  icon: '📚',
+  questions: [
+    { k: 'mc', q: 'Wie heißt der Hauself, der Harry Potter hilft?', a: ['Dobby', 'Kreacher', 'Winky', 'Hokey'] },
+    { k: 'mc', q: 'Wer schrieb „Der Herr der Ringe“?', a: ['J. R. R. Tolkien', 'C. S. Lewis', 'George R. R. Martin', 'Terry Pratchett'] },
+    { k: 'mc', q: 'Wer schrieb „Die unendliche Geschichte“?', a: ['Michael Ende', 'Cornelia Funke', 'Otfried Preußler', 'Erich Kästner'] },
+    { k: 'mc', q: 'Wer stiehlt in „Momo“ den Menschen die Zeit?', a: ['Die grauen Herren', 'Die Dementoren', 'Die schwarzen Reiter', 'Die Nichtse'] },
+    { k: 'mc', q: 'Wer schrieb „Emil und die Detektive“?', a: ['Erich Kästner', 'Michael Ende', 'James Krüss', 'Otfried Preußler'] },
+    { k: 'mc', q: 'Wer schrieb „Die kleine Hexe“ und „Der Räuber Hotzenplotz“?', a: ['Otfried Preußler', 'Michael Ende', 'Erich Kästner', 'Paul Maar'] },
+    { k: 'mc', q: 'In welchem Grimm-Märchen wird der Frosch nicht geküsst, sondern an die Wand geworfen?', a: ['Der Froschkönig', 'Schneewittchen', 'Dornröschen', 'Rapunzel'] },
+    { k: 'mc', q: 'Wie viele Jahre schläft Dornröschen?', a: ['100', '7', '50', '1000'] },
+    { k: 'mc', q: 'Was bringt Rotkäppchen bei den Brüdern Grimm der Großmutter?', a: ['Kuchen und Wein', 'Brot und Milch', 'Äpfel und Honig', 'Suppe und Brot'] },
+    { k: 'mc', q: 'Wer schrieb „Pippi Langstrumpf“?', a: ['Astrid Lindgren', 'Selma Lagerlöf', 'Tove Jansson', 'Cornelia Funke'] },
+    { k: 'mc', q: 'Wie heißt Pippi Langstrumpfs Pferd?', a: ['Kleiner Onkel', 'Herr Nilsson', 'Fury', 'Lotte'] },
+    { k: 'mc', q: 'Auf welchem Himmelskörper lebt der kleine Prinz?', a: ['Asteroid B 612', 'Mars', 'Mond', 'Venus'] },
+    { k: 'mc', q: 'In welchem Buch wacht Gregor Samsa als Käfer auf?', a: ['Die Verwandlung', 'Der Prozess', 'Das Schloss', 'Der Steppenwolf'] },
+    { k: 'mc', q: 'Welcher Roman beginnt mit „Call me Ishmael“?', a: ['Moby Dick', 'Die Schatzinsel', 'Robinson Crusoe', 'Der alte Mann und das Meer'] },
+    { k: 'mc', q: 'Unter welcher Adresse wohnt Sherlock Holmes?', a: ['Baker Street 221B', 'Downing Street 10', 'Abbey Road 3', 'Oxford Street 12'] },
+    { k: 'mc', q: 'Wer schrieb die „Biss“-Reihe („Twilight“)?', a: ['Stephenie Meyer', 'Suzanne Collins', 'J. K. Rowling', 'Cassandra Clare'] },
+    { k: 'mc', q: 'Wie heißt die Heldin in „Die Tribute von Panem“?', a: ['Katniss Everdeen', 'Hermine Granger', 'Bella Swan', 'Tris Prior'] },
+    { k: 'mc', q: 'Wer schrieb „Die kleine Meerjungfrau“?', a: ['Hans Christian Andersen', 'Die Brüder Grimm', 'Wilhelm Hauff', 'Charles Perrault'] },
+    { k: 'mc', q: 'Wer erfand „Max und Moritz“?', a: ['Wilhelm Busch', 'Heinrich Hoffmann', 'Erich Kästner', 'Theodor Storm'] },
+
+    { k: 'emoji', p: 'Welches Märchen ist das?', e: '👧🧺🐺👵', a: ['Rotkäppchen', 'Hänsel und Gretel', 'Der Wolf und die sieben Geißlein', 'Frau Holle'] },
+    { k: 'emoji', p: 'Welches Märchen ist das?', e: '🏠🍬👫🔥', a: ['Hänsel und Gretel', 'Rotkäppchen', 'Schneewittchen', 'Brüderchen und Schwesterchen'] },
+    { k: 'emoji', p: 'Welches Märchen ist das?', e: '👩🗼💇‍♀️', a: ['Rapunzel', 'Dornröschen', 'Frau Holle', 'Aschenputtel'] },
+    { k: 'emoji', p: 'Welches Märchen ist das?', e: '🐓🐈🐕🫏🎶', a: ['Die Bremer Stadtmusikanten', 'Der gestiefelte Kater', 'Tischlein deck dich', 'Der Wolf und die sieben Geißlein'] },
+    { k: 'emoji', p: 'Welches Buch ist das?', e: '🐳⚓🦵', a: ['Moby Dick', '20.000 Meilen unter dem Meer', 'Die Schatzinsel', 'Robinson Crusoe'] },
+    { k: 'emoji', p: 'Welches Buch ist das?', e: '🏝️👣🗓️', a: ['Robinson Crusoe', 'Die Schatzinsel', 'Herr der Fliegen', 'Gullivers Reisen'] },
+    { k: 'emoji', p: 'Welches Buch ist das?', e: '🐛🍎🍐🍓', a: ['Die kleine Raupe Nimmersatt', 'Der Grüffelo', 'Der Regenbogenfisch', 'Frederick'] },
+    { k: 'emoji', p: 'Welches Buch ist das?', e: '🧒🦢🇸🇪', a: ['Nils Holgersson', 'Pippi Langstrumpf', 'Michel aus Lönneberga', 'Ronja Räubertochter'] },
+
+    { k: 'quote', q: '„Knusper, knusper, knäuschen, wer knuspert an meinem Häuschen?“', p: 'Aus welchem Märchen stammt das?', a: ['Hänsel und Gretel', 'Rotkäppchen', 'Schneewittchen', 'Frau Holle'] },
+    { k: 'quote', q: '„Ach, wie gut, dass niemand weiß …“', p: 'Aus welchem Märchen stammt das?', a: ['Rumpelstilzchen', 'Rapunzel', 'Der Froschkönig', 'Tischlein deck dich'] },
+    { k: 'quote', q: '„Rucke di guh, rucke di guh, Blut ist im Schuh …“', p: 'Aus welchem Märchen stammt das?', a: ['Aschenputtel', 'Dornröschen', 'Schneewittchen', 'Rapunzel'] },
+    { k: 'quote', q: '„Man sieht nur mit dem Herzen gut.“', p: 'Aus welchem Buch stammt das?', a: ['Der kleine Prinz', 'Momo', 'Die unendliche Geschichte', 'Alice im Wunderland'] },
+    { k: 'quote', q: '„Sein oder Nichtsein, das ist hier die Frage.“', p: 'Aus welchem Stück stammt das?', a: ['Hamlet', 'Macbeth', 'Romeo und Julia', 'König Lear'] },
+    { k: 'quote', q: '„Zwei Seelen wohnen, ach! in meiner Brust …“', p: 'Aus welchem Werk stammt das?', a: ['Faust', 'Die Räuber', 'Nathan der Weise', 'Die Leiden des jungen Werthers'] },
+
+    { k: 'year', q: 'In welchem Jahr erschien der erste Harry-Potter-Band?', y: 1997 },
+    { k: 'year', q: 'In welchem Jahr erschien der erste Band der Grimm\'schen „Kinder- und Hausmärchen“?', y: 1812 },
+    { k: 'year', q: 'Um welches Jahr druckte Gutenberg seine berühmte Bibel?', y: 1455 },
+    { k: 'year', q: 'In welchem Jahr erschien „Der kleine Prinz“?', y: 1943 },
+    { k: 'year', q: 'In welchem Jahr erschien „Die unendliche Geschichte“?', y: 1979 },
+    { k: 'year', q: 'In welchem Jahr erschien das erste „Pippi Langstrumpf“-Buch?', y: 1945 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'deutsch',
+  title: 'Typisch Deutsch',
+  icon: '🇩🇪',
+  questions: [
+    { k: 'mc', q: 'Was beginnt traditionell am 11.11. um 11:11 Uhr?', a: ['Die Karnevalssaison', 'Der Advent', 'Das Oktoberfest', 'Die Schützenfest-Saison'] },
+    { k: 'mc', q: 'Welches dieser deutschen Wörter benutzen Engländer wirklich?', a: ['Kindergarten', 'Handy', 'Beamer', 'Oldtimer'] },
+    { k: 'mc', q: 'In welchem Monat beginnt das Oktoberfest?', a: ['September', 'Oktober', 'August', 'November'] },
+    { k: 'mc', q: 'Wie viele Nachbarländer hat Deutschland?', a: ['9', '7', '8', '10'] },
+    { k: 'mc', q: 'Wie begrüßt man sich typischerweise in Hessen?', a: ['Gude', 'Moin', 'Servus', 'Grüezi'] },
+    { k: 'mc', q: 'Welche Farbe haben Ortsschilder in Deutschland?', a: ['Gelb', 'Weiß', 'Blau', 'Grün'] },
+    { k: 'mc', q: 'Was ist die schwäbische „Kehrwoche“?', a: ['Der Putzdienst für Treppenhaus und Gehweg', 'Eine Woche Urlaub im Herbst', 'Der Termin der Müllabfuhr', 'Ein Brauch zu Ostern'] },
+    { k: 'mc', q: 'Welche Nummer wählt man für Feuerwehr und Rettungsdienst?', a: ['112', '110', '911', '116 117'] },
+    { k: 'mc', q: 'Wie viel Pfand gibt es auf eine Einweg-Plastikflasche?', a: ['25 Cent', '8 Cent', '15 Cent', '50 Cent'] },
+    { k: 'mc', q: 'Wie heißt das Gebäck „Berliner“ in Berlin?', a: ['Pfannkuchen', 'Krapfen', 'Kreppel', 'Berliner'] },
+    { k: 'mc', q: 'Wie nennt man im Ruhrgebiet den Kiosk um die Ecke?', a: ['Bude', 'Späti', 'Wasserhäuschen', 'Tante-Emma-Laden'] },
+    { k: 'mc', q: 'Welches Auto wurde „Käfer“ genannt?', a: ['VW Typ 1', 'Opel Kadett', 'Trabant', 'BMW Isetta'] },
+    { k: 'mc', q: 'Welches Tier steht auf dem Bundeswappen?', a: ['Ein Adler', 'Ein Löwe', 'Ein Bär', 'Ein Hirsch'] },
+    { k: 'mc', q: 'Welches deutsche Wort für die Freude am Unglück anderer benutzen auch Englischsprachige?', a: ['Schadenfreude', 'Weltschmerz', 'Wanderlust', 'Angst'] },
+    { k: 'mc', q: 'Wo steht das Schloss Neuschwanstein?', a: ['Im Allgäu', 'Im Schwarzwald', 'Im Harz', 'Am Rhein'] },
+
+    { k: 'emoji', p: 'Welches deutsche Klischee ist das?', e: '🧦🩴', a: ['Socken in Sandalen', 'Handtuch auf der Liege', 'Mülltrennung', 'Pünktlichkeit'] },
+    { k: 'emoji', p: 'Welches deutsche Klischee ist das?', e: '🏖️🛏️🧺🌅', a: ['Handtuch auf der Liege', 'Socken in Sandalen', 'Kaffee und Kuchen', 'Mittagsruhe'] },
+    { k: 'emoji', p: 'Welches deutsche Klischee ist das?', e: '♻️🟡🔵🟤⚫', a: ['Mülltrennung', 'Pfandflaschen', 'Kehrwoche', 'Ampel-Gehorsam'] },
+    { k: 'emoji', p: 'Welche Torte ist das?', e: '🌲🍰🍒', a: ['Schwarzwälder Kirschtorte', 'Frankfurter Kranz', 'Bienenstich', 'Donauwelle'] },
+    { k: 'emoji', p: 'Was ist das?', e: '🎄🕯️🍷🥨', a: ['Weihnachtsmarkt', 'Kirmes', 'Schützenfest', 'Oktoberfest'] },
+    { k: 'emoji', p: 'Welches deutsche Klischee ist das?', e: '🚶🔴⏳🚗❌', a: ['Bei Rot an der leeren Ampel warten', 'Sonntagsruhe', 'Tempolimit', 'Pünktlichkeit'] },
+
+    { k: 'quote', q: '„Die Würde des Menschen ist unantastbar.“', p: 'Woher stammt dieser Satz?', a: ['Aus dem Grundgesetz', 'Aus der Bibel', 'Aus Goethes „Faust“', 'Aus der Nationalhymne'] },
+    { k: 'quote', q: '„Wir können alles. Außer Hochdeutsch.“', p: 'Welches Bundesland wirbt damit?', a: ['Baden-Württemberg', 'Bayern', 'Sachsen', 'Hessen'] },
+    { k: 'quote', q: '„Einigkeit und Recht und Freiheit …“', p: 'Woher stammt das?', a: ['Aus der Nationalhymne', 'Aus dem Grundgesetz', 'Aus der Bibel', 'Aus einem Kinderlied'] },
+    { k: 'quote', q: '„Ich bin ein Berliner.“', p: 'Wer sagte das 1963?', a: ['John F. Kennedy', 'Willy Brandt', 'Ronald Reagan', 'Konrad Adenauer'] },
+    { k: 'quote', q: '„Wir schaffen das.“', p: 'Wer sagte das 2015?', a: ['Angela Merkel', 'Olaf Scholz', 'Gerhard Schröder', 'Joachim Gauck'] },
+
+    { k: 'year', q: 'In welchem Jahr fiel die Berliner Mauer?', y: 1989 },
+    { k: 'year', q: 'In welchem Jahr wurde die Bundesrepublik Deutschland gegründet?', y: 1949 },
+    { k: 'year', q: 'In welchem Jahr fand das erste Oktoberfest statt?', y: 1810 },
+    { k: 'year', q: 'In welchem Jahr lief das Sandmännchen zum ersten Mal im Fernsehen?', y: 1959 },
+    { k: 'year', q: 'In welchem Jahr wurde Deutschland wiedervereinigt?', y: 1990 }
+  ]
 }];
