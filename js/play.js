@@ -26,6 +26,7 @@
   var joined = false;
   var gameLength = 15;
   var connectAttempt = 0;
+  var editing = false;
   var yearDraft = {};   // Schätzwert pro Frage
 
   function esc(s) {
@@ -37,21 +38,18 @@
   function send(msg) { if (link) link.send(msg); }
 
   /* ------------------------------------------------------------ Beitreten */
-  function renderJoin(error) {
-    joined = false;
-    app.innerHTML =
-      '<div class="center" style="justify-content:flex-start;padding-top:4vh">' +
-      '<h1 class="logo">Quiznight</h1>' +
-      '<div class="muted">Gib den Code vom Fernseher ein</div>' +
-      '<div class="field"><label>Raum-Code</label><input id="code" class="code-in" maxlength="4" autocomplete="off" autocapitalize="characters" value="' + esc(me.code) + '"></div>' +
-      '<div class="field"><label>Dein Name</label><input id="name" maxlength="14" autocomplete="nickname" value="' + esc(me.name) + '" placeholder="z. B. Simba"></div>' +
+  function profileForm(opts) {
+    return (opts.withCode
+        ? '<div class="field"><label>Raum-Code</label><input id="code" class="code-in" maxlength="4" autocomplete="off" autocapitalize="characters" value="' + esc(me.code) + '"></div>'
+        : '') +
+      '<div class="field"><label>Dein Name</label><input id="name" maxlength="14" autocomplete="off" value="' + esc(me.name) + '" placeholder="z. B. Simba"></div>' +
       '<div class="field"><label>Dein Avatar</label><div class="avatars">' +
       AVATARS.map(function (a) { return '<button data-a="' + a + '"' + (a === me.avatar ? ' class="sel"' : '') + '>' + a + '</button>'; }).join('') +
       '</div></div>' +
-      '<div class="error" id="err">' + esc(error || '') + '</div>' +
-      '<button class="btn" id="go">Los geht\'s!</button>' +
-      '</div>';
+      '<div class="error" id="err">' + esc(opts.error || '') + '</div>';
+  }
 
+  function bindAvatars() {
     var av = app.querySelectorAll('.avatars button');
     for (var i = 0; i < av.length; i++) {
       av[i].onclick = function () {
@@ -59,17 +57,65 @@
         for (var j = 0; j < av.length; j++) av[j].classList.toggle('sel', av[j] === this);
       };
     }
+  }
+
+  // Name aus dem Feld übernehmen und merken; false, wenn leer
+  function takeName() {
+    var n = document.getElementById('name').value.trim();
+    if (!n) { showErr('Bitte gib einen Namen ein.'); return false; }
+    me.name = n;
+    store.set('name', me.name);
+    store.set('avatar', me.avatar);
+    return true;
+  }
+
+  function renderJoin(error) {
+    joined = false;
+    editing = false;
+    app.innerHTML =
+      '<div class="center" style="justify-content:flex-start;padding-top:4vh">' +
+      '<h1 class="logo">Quiznight</h1>' +
+      '<div class="muted">' + (me.code ? 'Wie heißt du heute?' : 'Gib den Code vom Fernseher ein') + '</div>' +
+      profileForm({ withCode: true, error: error }) +
+      '<button class="btn" id="go">Los geht\'s!</button>' +
+      '</div>';
+    bindAvatars();
     document.getElementById('go').onclick = function () {
       me.code = document.getElementById('code').value.trim().toUpperCase();
-      me.name = document.getElementById('name').value.trim();
       if (!/^[A-Z]{4}$/.test(me.code)) return showErr('Der Code hat 4 Buchstaben.');
-      if (!me.name) return showErr('Bitte gib einen Namen ein.');
-      store.set('name', me.name);
-      store.set('avatar', me.avatar);
+      if (!takeName()) return;
       store.set('room', me.code);
       connect();
     };
   }
+
+  // Name/Avatar ändern, während man schon im Raum ist
+  function renderEdit() {
+    editing = true;
+    app.innerHTML =
+      '<div class="center" style="justify-content:flex-start;padding-top:4vh">' +
+      '<h1>Profil ändern</h1>' +
+      profileForm({ withCode: false }) +
+      '<button class="btn" id="save">Speichern</button>' +
+      '<button class="btn ghost" id="cancel">Abbrechen</button>' +
+      '</div>';
+    bindAvatars();
+    var oldAvatar = state.me.avatar;
+    document.getElementById('save').onclick = function () {
+      if (!takeName()) return;
+      editing = false;
+      send({ t: 'join', pid: pid, name: me.name, avatar: me.avatar });
+      state.me.name = me.name;      // sofort anzeigen, der TV bestätigt gleich
+      state.me.avatar = me.avatar;
+      render();
+    };
+    document.getElementById('cancel').onclick = function () {
+      editing = false;
+      me.avatar = oldAvatar;
+      render();
+    };
+  }
+
   function showErr(t) { document.getElementById('err').textContent = t; }
 
   function connect() {
@@ -127,6 +173,7 @@
     } else {
       hideOverlay();
     }
+    if (editing && msg.phase !== 'lobby' && msg.phase !== 'final') editing = false;
     if (prev && prev.phase !== msg.phase && msg.phase === 'question') buzz(40);
     if (prev && prev.phase !== msg.phase && msg.phase === 'reveal' && msg.res && msg.res.correct) buzz([60, 60, 60]);
     render();
@@ -141,12 +188,14 @@
     return '<div class="head"><span class="av">' + esc(m.avatar) + '</span><span>' + esc(m.name) + '</span>' +
       (state.vip ? '<span title="Spielleitung">👑</span>' : '') +
       '<span class="sc">' + m.score + ' Pkt.</span>' +
-      (inGame() ? '<button class="pause" data-pause>⏸</button>' : '') + '</div>';
+      (inGame() ? '<button class="pause" data-pause>⏸</button>' : '<button class="pause" data-edit title="Name/Avatar ändern">✏️</button>') + '</div>';
   }
 
   function bindHead() {
     var b = app.querySelector('[data-pause]');
     if (b) b.onclick = function () { buzz(20); send({ t: 'pause' }); };
+    var e = app.querySelector('[data-edit]');
+    if (e) e.onclick = renderEdit;
   }
 
   function renderPause() {
@@ -177,6 +226,7 @@
   }
 
   function render() {
+    if (editing) return;
     renderScreen();
     bindHead();
   }
@@ -325,6 +375,4 @@
 
   /* ------------------------------------------------------------ Start */
   renderJoin();
-  // Kommt man über den QR-Code und kennt seinen Namen schon: direkt verbinden
-  if (params.get('room') && me.name) connect();
 })();
