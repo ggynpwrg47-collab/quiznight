@@ -1,16 +1,18 @@
-/* Fragenpaket „Zeichentrick & Märchenfilme“
+/* Fragen-Kategorien
  *
  * Fragetypen:
  *   mc    – Multiple Choice. a[0] ist IMMER die richtige Antwort (wird im Spiel gemischt).
  *   emoji – Welcher Film ist das? e = Emojis, a[0] richtig.
  *   quote – Zitat/Liedzeile. q = Zitat, p = Frage (optional), a[0] richtig.
- *   year  – Schätzfrage: In welchem Jahr kam der Film (Original) ins Kino?
+ *   emoji – optional p = eigene Frage (z. B. „Welcher Song ist das?“)
+ *   year  – Schätzfrage: film = „In welchem Jahr kam … ins Kino?“ ODER q = eigene Frage. y = Jahr.
  *
  * Eigene Fragen einfach nach demselben Muster ergänzen.
  */
 var QUESTION_PACKS = [{
-  id: 'zeichentrick',
-  title: 'Zeichentrick & Märchenfilme',
+  id: 'disney',
+  title: 'Disney & Pixar',
+  icon: '🏰',
   questions: [
     // ---------- Multiple Choice ----------
     { k: 'mc', q: 'Wie heißt Arielles bester Freund, der gelb-blaue Fisch?', a: ['Fabius', 'Sebastian', 'Scuttle', 'Fipsi'] },
@@ -116,6 +118,397 @@ var QUESTION_PACKS = [{
     { k: 'year', film: 'Die Eiskönigin', y: 2013 },
     { k: 'year', film: 'Zoomania', y: 2016 },
     { k: 'year', film: 'Coco', y: 2017 },
-    { k: 'year', film: 'Encanto', y: 2021 }
+    { k: 'year', film: 'Encanto', y: 2021 },
+
+    // ---------- Disney-Songs ----------
+    { k: 'mc', q: 'Wer schrieb zusammen mit Tim Rice die Songs zu „Der König der Löwen“ (1994)?', a: ['Elton John', 'Phil Collins', 'Alan Menken', 'Hans Zimmer'] },
+    { k: 'mc', q: 'Wer schrieb und sang die Songs zu „Tarzan“?', a: ['Phil Collins', 'Elton John', 'Sting', 'Peter Gabriel'] },
+    { k: 'mc', q: 'Phil Collins nahm die „Tarzan“-Songs in mehreren Sprachen auf – unter anderem auf …', a: ['Deutsch', 'Japanisch', 'Russisch', 'Niederländisch'] },
+    { k: 'mc', q: 'Welcher Komponist schrieb die Musik zu „Arielle“, „Die Schöne und das Biest“ und „Aladdin“?', a: ['Alan Menken', 'Randy Newman', 'John Williams', 'Danny Elfman'] },
+    { k: 'mc', q: 'Wer schrieb „Du hast \'nen Freund in mir“ aus „Toy Story“?', a: ['Randy Newman', 'Alan Menken', 'Elton John', 'Lin-Manuel Miranda'] },
+    { k: 'mc', q: 'Wer schrieb die Songs zu „Vaiana“ und „Encanto“?', a: ['Lin-Manuel Miranda', 'Alan Menken', 'Pasek & Paul', 'Elton John'] },
+    { k: 'mc', q: 'Welcher „Encanto“-Song landete 2022 auf Platz 1 der US-Charts?', a: ['We Don\'t Talk About Bruno', 'Surface Pressure', 'What Else Can I Do?', 'Dos Oruguitas'] },
+    { k: 'mc', q: 'Drei Songs aus „Der König der Löwen“ waren für den Oscar nominiert. Welcher gewann?', a: ['Can You Feel the Love Tonight', 'Circle of Life', 'Hakuna Matata', 'Be Prepared'] },
+    { k: 'mc', q: 'Wie heißt Arielles Song über die Menschenwelt im Original?', a: ['Part of Your World', 'Under the Sea', 'Kiss the Girl', 'Poor Unfortunate Souls'] },
+    { k: 'mc', q: 'Welcher Song aus „Aladdin“ gewann den Oscar?', a: ['A Whole New World', 'Friend Like Me', 'Prince Ali', 'Arabian Nights'] },
+    { k: 'mc', q: 'Wer sang mit Peabo Bryson die Pop-Version von „Beauty and the Beast“?', a: ['Céline Dion', 'Whitney Houston', 'Mariah Carey', 'Regina Belle'] },
+    { k: 'mc', q: 'Wer sang 1998 die Single-Version von „Reflection“ aus „Mulan“?', a: ['Christina Aguilera', 'Britney Spears', 'Jessica Simpson', 'Mandy Moore'] },
+    { k: 'mc', q: 'Wer sang die Pop-Version von „Let It Go“ im Abspann?', a: ['Demi Lovato', 'Idina Menzel', 'Selena Gomez', 'Ariana Grande'] },
+    { k: 'mc', q: 'Wer singt Elsa in der deutschen Fassung von „Die Eiskönigin“?', a: ['Willemijn Verkaik', 'Sarah Connor', 'Yvonne Catterfeld', 'Jeanette Biedermann'] },
+    { k: 'mc', q: 'Welcher Schauspieler singt als Maui den Song „You\'re Welcome“?', a: ['Dwayne Johnson', 'Jason Momoa', 'Vin Diesel', 'Chris Hemsworth'] },
+    { k: 'mc', q: 'Wer singt im „Dschungelbuch“ „Ich wär so gern wie du“?', a: ['King Louie', 'Balu', 'Kaa', 'Shir Khan'] },
+    { k: 'mc', q: 'Aus welchem Film stammt „Bibbidi-Babbidi-Boo“?', a: ['Cinderella', 'Dornröschen', 'Pinocchio', 'Schneewittchen'] },
+    { k: 'mc', q: 'Aus welchem Film stammt die Disney-Erkennungsmelodie „When You Wish Upon a Star“?', a: ['Pinocchio', 'Dumbo', 'Peter Pan', 'Fantasia'] },
+    { k: 'emoji', p: 'Welcher Disney-Song ist das?', e: '🌊🦀🎶', a: ['Under the Sea', 'Part of Your World', 'Kiss the Girl', 'How Far I\'ll Go'] },
+    { k: 'emoji', p: 'Welcher Disney-Song ist das?', e: '🦁❤️🌙', a: ['Can You Feel the Love Tonight', 'Circle of Life', 'I Just Can\'t Wait to Be King', 'Hakuna Matata'] },
+    { k: 'emoji', p: 'Welcher Disney-Song ist das?', e: '⛄🚪👭', a: ['Do You Want to Build a Snowman?', 'Let It Go', 'Love Is an Open Door', 'Show Yourself'] },
+    { k: 'emoji', p: 'Welcher Disney-Song ist das?', e: '🧞🤝😎', a: ['Friend Like Me', 'A Whole New World', 'Prince Ali', 'One Jump Ahead'] },
+    { k: 'emoji', p: 'Welcher Disney-Song ist das?', e: '🪄🎃✨', a: ['Bibbidi-Babbidi-Boo', 'Supercalifragilisticexpialigetisch', 'Heigh-Ho', 'A Spoonful of Sugar'] },
+    { k: 'year', q: 'In welchem Jahr gewann „Let It Go“ den Oscar?', y: 2014 },
+    { k: 'year', q: 'In welchem Jahr gewann Phil Collins den Oscar für „You\'ll Be in My Heart“ aus „Tarzan“?', y: 2000 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'filme',
+  title: 'Filme',
+  icon: '🎬',
+  questions: [
+    { k: 'mc', q: 'Wer führte Regie bei „Titanic“ (1997)?', a: ['James Cameron', 'Steven Spielberg', 'Ridley Scott', 'Christopher Nolan'] },
+    { k: 'mc', q: 'Welcher Film gewann als erster nicht-englischsprachiger Film den Oscar als bester Film?', a: ['Parasite', 'Das Leben ist schön', 'Roma', 'Tiger & Dragon'] },
+    { k: 'mc', q: 'Wie heißt das Hotel in „Shining“?', a: ['Overlook Hotel', 'Grand Budapest Hotel', 'Bates Motel', 'Hotel California'] },
+    { k: 'mc', q: 'Wer spielte James Bond in den meisten offiziellen Bond-Filmen?', a: ['Roger Moore', 'Sean Connery', 'Daniel Craig', 'Pierce Brosnan'] },
+    { k: 'mc', q: 'Wie schnell muss der DeLorean in „Zurück in die Zukunft“ fahren, um durch die Zeit zu reisen?', a: ['88 Meilen pro Stunde', '100 Meilen pro Stunde', '77 Meilen pro Stunde', '121 Meilen pro Stunde'] },
+    { k: 'mc', q: 'Welchen Spitznamen gab die Filmcrew dem mechanischen Hai in „Der weiße Hai“?', a: ['Bruce', 'Jaws', 'Steven', 'Fred'] },
+    { k: 'mc', q: 'In welchem Star-Wars-Film erfährt Luke, wer sein Vater ist?', a: ['Das Imperium schlägt zurück', 'Krieg der Sterne', 'Die Rückkehr der Jedi-Ritter', 'Die Rache der Sith'] },
+    { k: 'mc', q: 'Welcher deutsche Film gewann 2007 den Oscar als bester fremdsprachiger Film?', a: ['Das Leben der Anderen', 'Der Untergang', 'Good Bye, Lenin!', 'Lola rennt'] },
+    { k: 'mc', q: 'Wie viele Oscars gewann „Der Herr der Ringe: Die Rückkehr des Königs“?', a: ['11', '9', '12', '14'] },
+    { k: 'mc', q: 'Welche Farbe hat die Pille, die Neo in „Matrix“ schluckt?', a: ['Rot', 'Blau', 'Grün', 'Weiß'] },
+    { k: 'mc', q: 'Wer spielte den Joker in „The Dark Knight“ (2008)?', a: ['Heath Ledger', 'Joaquin Phoenix', 'Jared Leto', 'Jack Nicholson'] },
+    { k: 'mc', q: 'Was findet der Filmproduzent in „Der Pate“ in seinem Bett?', a: ['Einen Pferdekopf', 'Einen toten Fisch', 'Eine Pistole', 'Einen Abschiedsbrief'] },
+    { k: 'mc', q: 'Wie nennt man laut „Pulp Fiction“ einen Viertelpfünder mit Käse in Paris?', a: ['Royale mit Käse', 'Le Burger Deluxe', 'Croque Monsieur', 'Petit Fromage'] },
+    { k: 'mc', q: 'Wer gewann als Einziger dreimal den Oscar als bester Hauptdarsteller?', a: ['Daniel Day-Lewis', 'Jack Nicholson', 'Tom Hanks', 'Marlon Brando'] },
+    { k: 'mc', q: 'Womit prüft Cobb in „Inception“, ob er träumt?', a: ['Mit einem Kreisel', 'Mit einer Münze', 'Mit einem Würfel', 'Mit einer Taschenuhr'] },
+    { k: 'mc', q: 'Wie heißt der blaue Diamant in „Titanic“?', a: ['Herz des Ozeans', 'Stern von Indien', 'Auge des Meeres', 'Blaue Mauritius'] },
+    { k: 'mc', q: 'Wohin fliegt die Familie in „Kevin – Allein zu Haus“ ohne Kevin?', a: ['Paris', 'New York', 'Miami', 'London'] },
+    { k: 'mc', q: 'Wie lautet der richtige Vorname von „Baby“ in „Dirty Dancing“?', a: ['Frances', 'Penny', 'Lisa', 'Barbara'] },
+    { k: 'mc', q: 'Mit welchen Süßigkeiten lockt Elliott den Außerirdischen in „E.T.“?', a: ['Reese\'s Pieces', 'M&M\'s', 'Skittles', 'Smarties'] },
+    { k: 'mc', q: 'Wie heißt Harry Potters Schneeeule?', a: ['Hedwig', 'Errol', 'Pigwidgeon', 'Fawkes'] },
+    { k: 'mc', q: 'In welchem Film rennt Tom Hanks quer durch die USA?', a: ['Forrest Gump', 'Cast Away', 'Philadelphia', 'Big'] },
+
+    { k: 'emoji', e: '🚢🧊💔', a: ['Titanic', 'Poseidon', 'Der Sturm', 'Waterworld'] },
+    { k: 'emoji', e: '🦖🏝️🧬', a: ['Jurassic Park', 'King Kong', 'Godzilla', 'Die Insel'] },
+    { k: 'emoji', e: '👽☎️🏠', a: ['E.T. – Der Außerirdische', 'Men in Black', 'Independence Day', 'Unheimliche Begegnung der dritten Art'] },
+    { k: 'emoji', e: '🦈🏖️🎵', a: ['Der weiße Hai', 'Meg', 'Deep Blue Sea', 'Piranha'] },
+    { k: 'emoji', e: '🕶️💊🐇', a: ['Matrix', 'Alice im Wunderland', 'Inception', 'Blade Runner'] },
+    { k: 'emoji', e: '💍🌋🧙', a: ['Der Herr der Ringe', 'Harry Potter', 'Der Hobbit', 'Die unendliche Geschichte'] },
+    { k: 'emoji', e: '⏰🚗⚡', a: ['Zurück in die Zukunft', 'Fast & Furious', 'Terminator', 'Täglich grüßt das Murmeltier'] },
+    { k: 'emoji', e: '🍫🏭🎩', a: ['Charlie und die Schokoladenfabrik', 'Chocolat', 'Wonka', 'Mary Poppins'] },
+    { k: 'emoji', e: '👻🚫🔫', a: ['Ghostbusters', 'Casper', 'Beetlejuice', 'Poltergeist'] },
+    { k: 'emoji', e: '🏠👦🎄🚨', a: ['Kevin – Allein zu Haus', 'Der Grinch', 'Schöne Bescherung', 'Gremlins'] },
+    { k: 'emoji', e: '🤠🐍🏺', a: ['Indiana Jones', 'Die Mumie', 'Tomb Raider', 'Jumanji'] },
+    { k: 'emoji', e: '🐵🗽🏖️', a: ['Planet der Affen', 'King Kong', 'I Am Legend', 'Cast Away'] },
+
+    { k: 'quote', q: '„Ich komme wieder.“', p: 'Aus welchem Film stammt das?', a: ['Terminator', 'RoboCop', 'Rambo', 'Predator'] },
+    { k: 'quote', q: '„Möge die Macht mit dir sein.“', p: 'Aus welchem Film stammt das?', a: ['Star Wars', 'Star Trek', 'Der Herr der Ringe', 'Avatar'] },
+    { k: 'quote', q: '„Schau mir in die Augen, Kleines.“', p: 'Aus welchem Film stammt das?', a: ['Casablanca', 'Vom Winde verweht', 'Frühstück bei Tiffany', 'Der dritte Mann'] },
+    { k: 'quote', q: '„Houston, wir haben ein Problem.“', p: 'Aus welchem Film stammt das?', a: ['Apollo 13', 'Armageddon', 'Gravity', 'Der Marsianer'] },
+    { k: 'quote', q: '„Das Leben ist wie eine Schachtel Pralinen …“', p: 'Aus welchem Film stammt das?', a: ['Forrest Gump', 'Charlie und die Schokoladenfabrik', 'Chocolat', 'Big Fish'] },
+    { k: 'quote', q: '„Ich sehe tote Menschen.“', p: 'Aus welchem Film stammt das?', a: ['The Sixth Sense', 'The Others', 'Ghost', 'Shining'] },
+    { k: 'quote', q: '„E.T. nach Hause telefonieren.“', p: 'Aus welchem Film stammt das?', a: ['E.T. – Der Außerirdische', 'Alf', 'Men in Black', 'Mars Attacks!'] },
+
+    { k: 'year', film: 'Titanic', y: 1997 },
+    { k: 'year', film: 'Jurassic Park', y: 1993 },
+    { k: 'year', film: 'Pulp Fiction', y: 1994 },
+    { k: 'year', film: 'Der Pate', y: 1972 },
+    { k: 'year', film: 'Krieg der Sterne', y: 1977 },
+    { k: 'year', film: 'Zurück in die Zukunft', y: 1985 },
+    { k: 'year', film: 'E.T. – Der Außerirdische', y: 1982 },
+    { k: 'year', film: 'Matrix', y: 1999 },
+    { k: 'year', film: 'Avatar – Aufbruch nach Pandora', y: 2009 },
+    { k: 'year', film: 'Casablanca', y: 1942 },
+    { k: 'year', film: 'Der weiße Hai', y: 1975 },
+    { k: 'year', film: 'Dirty Dancing', y: 1987 },
+    { k: 'year', q: 'In welchem Jahr fand die erste Oscar-Verleihung statt?', y: 1929 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'musik',
+  title: 'Musik',
+  icon: '🎵',
+  questions: [
+    { k: 'mc', q: 'Wie hieß Freddie Mercury mit bürgerlichem Namen?', a: ['Farrokh Bulsara', 'Frederick Mercer', 'Faruk Bulut', 'Fred Bailey'] },
+    { k: 'mc', q: 'Mit welchem Song gewann Lena 2010 den Eurovision Song Contest?', a: ['Satellite', 'Taken by a Stranger', 'Love Me', 'Lost in Your Eyes'] },
+    { k: 'mc', q: 'Wer gewann 1982 als erste Deutsche den Eurovision Song Contest?', a: ['Nicole', 'Nena', 'Katja Ebstein', 'Mary Roos'] },
+    { k: 'mc', q: 'Mit welchem Song gewannen ABBA 1974 den Eurovision Song Contest?', a: ['Waterloo', 'Dancing Queen', 'Mamma Mia', 'Ring Ring'] },
+    { k: 'mc', q: 'Welches ist das meistverkaufte Album aller Zeiten?', a: ['Thriller', 'Back in Black', 'The Dark Side of the Moon', 'Abbey Road'] },
+    { k: 'mc', q: 'Aus welcher Stadt stammen die Beatles?', a: ['Liverpool', 'London', 'Manchester', 'Birmingham'] },
+    { k: 'mc', q: 'Welche Sängerin heißt bürgerlich Stefani Germanotta?', a: ['Lady Gaga', 'Madonna', 'Gwen Stefani', 'Katy Perry'] },
+    { k: 'mc', q: 'Welcher Rapper heißt mit bürgerlichem Namen Marshall Mathers?', a: ['Eminem', 'Snoop Dogg', 'Dr. Dre', '50 Cent'] },
+    { k: 'mc', q: 'Welche Band veröffentlichte „Smells Like Teen Spirit“?', a: ['Nirvana', 'Pearl Jam', 'Soundgarden', 'Foo Fighters'] },
+    { k: 'mc', q: 'Wer landete 1983 mit „99 Luftballons“ einen Welthit?', a: ['Nena', 'Nicole', 'Ideal', 'Spider Murphy Gang'] },
+    { k: 'mc', q: 'Welche Künstlerin brach mit ihrer „Eras Tour“ alle Einnahme-Rekorde?', a: ['Taylor Swift', 'Beyoncé', 'Adele', 'Lady Gaga'] },
+    { k: 'mc', q: 'Welche Band hat die meisten Nummer-eins-Hits in den US-Charts?', a: ['The Beatles', 'The Rolling Stones', 'Queen', 'ABBA'] },
+    { k: 'mc', q: 'Wer gehört NICHT zum „Club 27“ (mit 27 Jahren gestorben)?', a: ['Elvis Presley', 'Kurt Cobain', 'Amy Winehouse', 'Jimi Hendrix'] },
+    { k: 'mc', q: 'Welcher Komponist komponierte weiter, obwohl er taub wurde?', a: ['Ludwig van Beethoven', 'Wolfgang Amadeus Mozart', 'Johann Sebastian Bach', 'Frédéric Chopin'] },
+    { k: 'mc', q: 'In welcher Girlband wurde Beyoncé berühmt?', a: ['Destiny\'s Child', 'TLC', 'The Pussycat Dolls', 'En Vogue'] },
+    { k: 'mc', q: 'Welche Band sang „Wonderwall“?', a: ['Oasis', 'Blur', 'Coldplay', 'Radiohead'] },
+    { k: 'mc', q: 'Wer gilt als „King of Rock ’n’ Roll“?', a: ['Elvis Presley', 'Chuck Berry', 'Little Richard', 'Johnny Cash'] },
+    { k: 'mc', q: 'Wie heißt die Band von Campino?', a: ['Die Toten Hosen', 'Die Ärzte', 'Böhse Onkelz', 'Die Prinzen'] },
+    { k: 'mc', q: 'Welche Band besteht aus Farin Urlaub, Bela B und Rod?', a: ['Die Ärzte', 'Die Toten Hosen', 'Die Fantastischen Vier', 'Element of Crime'] },
+
+    { k: 'emoji', p: 'Welcher Song ist das?', e: '🎈🎈🔴', a: ['99 Luftballons', 'Major Tom', 'Ein bisschen Frieden', 'Skandal im Sperrbezirk'] },
+    { k: 'emoji', p: 'Welcher Song ist das?', e: '💜🌧️', a: ['Purple Rain', 'November Rain', 'Umbrella', 'Raindrops Keep Fallin\' on My Head'] },
+    { k: 'emoji', p: 'Welcher Song ist das?', e: '🏨🌴🎸', a: ['Hotel California', 'California Dreamin\'', 'Californication', 'Heartbreak Hotel'] },
+    { k: 'emoji', p: 'Welcher Song ist das?', e: '🧊🧊👶', a: ['Ice Ice Baby', 'Baby One More Time', 'Cold as Ice', 'Baby Baby'] },
+    { k: 'emoji', p: 'Welcher Song ist das?', e: '👩☁️💎', a: ['Lucy in the Sky with Diamonds', 'Diamonds', 'Diamonds Are a Girl\'s Best Friend', 'A Sky Full of Stars'] },
+    { k: 'emoji', p: 'Welcher Song ist das?', e: '🐯👁️🥊', a: ['Eye of the Tiger', 'Eye in the Sky', 'Tiger Feet', 'Gonna Fly Now'] },
+    { k: 'emoji', p: 'Welcher Song ist das?', e: '☀️👋🎸', a: ['Here Comes the Sun', 'Walking on Sunshine', 'Sunny', 'Good Day Sunshine'] },
+    { k: 'emoji', p: 'Welcher Song ist das?', e: '👸💃🎶🪩', a: ['Dancing Queen', 'Dancing in the Dark', 'Queen of the Night', 'Dance Monkey'] },
+
+    { k: 'quote', q: '„Is this the real life? Is this just fantasy?“', p: 'Wer singt das?', a: ['Queen', 'Pink Floyd', 'Led Zeppelin', 'The Who'] },
+    { k: 'quote', q: '„Atemlos durch die Nacht …“', p: 'Wer singt das?', a: ['Helene Fischer', 'Andrea Berg', 'Vanessa Mai', 'Beatrice Egli'] },
+    { k: 'quote', q: '„Hello from the other side …“', p: 'Wer singt das?', a: ['Adele', 'Amy Winehouse', 'Duffy', 'Lady Gaga'] },
+    { k: 'quote', q: '„Oops! … I did it again …“', p: 'Wer singt das?', a: ['Britney Spears', 'Christina Aguilera', 'Jessica Simpson', 'Mandy Moore'] },
+    { k: 'quote', q: '„Ich war noch niemals in New York …“', p: 'Wer singt das?', a: ['Udo Jürgens', 'Udo Lindenberg', 'Roland Kaiser', 'Peter Maffay'] },
+    { k: 'quote', q: '„Völlig losgelöst von der Erde …“', p: 'Wer singt das?', a: ['Peter Schilling', 'Nena', 'Falco', 'Peter Maffay'] },
+    { k: 'quote', q: '„Rock me, Amadeus …“', p: 'Wer singt das?', a: ['Falco', 'Opus', 'DJ Ötzi', 'Rainhard Fendrich'] },
+    { k: 'quote', q: '„Hinterm Horizont geht\'s weiter …“', p: 'Wer singt das?', a: ['Udo Lindenberg', 'Herbert Grönemeyer', 'Marius Müller-Westernhagen', 'Udo Jürgens'] },
+
+    { k: 'year', q: 'In welchem Jahr erschien „Bohemian Rhapsody“ von Queen?', y: 1975 },
+    { k: 'year', q: 'In welchem Jahr erschien Michael Jacksons Album „Thriller“?', y: 1982 },
+    { k: 'year', q: 'In welchem Jahr fand das Woodstock-Festival statt?', y: 1969 },
+    { k: 'year', q: 'In welchem Jahr fanden die „Live Aid“-Konzerte statt?', y: 1985 },
+    { k: 'year', q: 'In welchem Jahr trennten sich die Beatles?', y: 1970 },
+    { k: 'year', q: 'In welchem Jahr ging MTV in den USA auf Sendung?', y: 1981 },
+    { k: 'year', q: 'In welchem Jahr erschien Nirvanas Album „Nevermind“?', y: 1991 },
+    { k: 'year', q: 'In welchem Jahr gewann Lena den Eurovision Song Contest?', y: 2010 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'stars',
+  title: 'Stars & Sternchen',
+  icon: '⭐',
+  questions: [
+    { k: 'mc', q: 'Mit wem war Brad Pitt verheiratet, bevor er Angelina Jolie heiratete?', a: ['Jennifer Aniston', 'Gwyneth Paltrow', 'Jennifer Lopez', 'Julia Roberts'] },
+    { k: 'mc', q: 'Welchen Spitznamen hatten Brad Pitt und Angelina Jolie als Paar?', a: ['Brangelina', 'Bennifer', 'Kimye', 'TomKat'] },
+    { k: 'mc', q: 'Welches Spice Girl war Victoria Beckham?', a: ['Posh Spice', 'Baby Spice', 'Sporty Spice', 'Ginger Spice'] },
+    { k: 'mc', q: 'Für welchen Film bekam Leonardo DiCaprio endlich seinen ersten Oscar?', a: ['The Revenant', 'The Wolf of Wall Street', 'Titanic', 'Inception'] },
+    { k: 'mc', q: 'Welcher Schauspieler ohrfeigte 2022 bei den Oscars Chris Rock?', a: ['Will Smith', 'Denzel Washington', 'Jamie Foxx', 'Samuel L. Jackson'] },
+    { k: 'mc', q: 'Wer erfand „Wetten, dass..?“ und moderierte die Show als Erster?', a: ['Frank Elstner', 'Thomas Gottschalk', 'Hans-Joachim Kulenkampff', 'Rudi Carrell'] },
+    { k: 'mc', q: 'Aus welchem Land stammt Rihanna?', a: ['Barbados', 'Jamaika', 'Trinidad und Tobago', 'Bahamas'] },
+    { k: 'mc', q: 'Wie heißt das Dschungelcamp offiziell?', a: ['Ich bin ein Star – Holt mich hier raus!', 'Promis unter Palmen', 'Das Sommerhaus der Stars', 'Kampf der Realitystars'] },
+    { k: 'mc', q: 'Mit welchem Tokio-Hotel-Musiker ist Heidi Klum verheiratet?', a: ['Tom Kaulitz', 'Bill Kaulitz', 'Georg Listing', 'Gustav Schäfer'] },
+    { k: 'mc', q: 'Welcher Schauspieler war Gouverneur von Kalifornien?', a: ['Arnold Schwarzenegger', 'Clint Eastwood', 'Sylvester Stallone', 'Ronald Reagan'] },
+    { k: 'mc', q: 'In welcher Serie spielte Meghan Markle, bevor sie Prinz Harry heiratete?', a: ['Suits', 'Grey\'s Anatomy', 'The Good Wife', 'Scandal'] },
+    { k: 'mc', q: 'Wer spielte Rachel Green in „Friends“?', a: ['Jennifer Aniston', 'Courteney Cox', 'Lisa Kudrow', 'Sarah Jessica Parker'] },
+    { k: 'mc', q: 'Mit welchem Footballspieler verlobte sich Taylor Swift 2025?', a: ['Travis Kelce', 'Tom Brady', 'Patrick Mahomes', 'Jason Kelce'] },
+    { k: 'mc', q: 'Welche Schauspielerin wurde als „Sissi“ zum Star?', a: ['Romy Schneider', 'Hildegard Knef', 'Marlene Dietrich', 'Senta Berger'] },
+    { k: 'mc', q: 'Wie heißt die Reality-Show der Kardashians, die sie berühmt machte?', a: ['Keeping Up with the Kardashians', 'The Simple Life', 'The Kardashians Live', 'Kim\'s World'] },
+    { k: 'mc', q: 'Mit welcher Hotelerbin drehte Nicole Richie „The Simple Life“?', a: ['Paris Hilton', 'Kim Kardashian', 'Nicky Hilton', 'Ivanka Trump'] },
+    { k: 'mc', q: 'Wer moderiert seit 2006 „Germany\'s Next Topmodel“?', a: ['Heidi Klum', 'Claudia Schiffer', 'Lena Gercke', 'Nadja Auermann'] },
+    { k: 'mc', q: 'Welcher Hollywoodstar sprang 2005 bei Oprah Winfrey begeistert auf das Sofa?', a: ['Tom Cruise', 'Brad Pitt', 'Jim Carrey', 'Will Smith'] },
+    { k: 'mc', q: 'Welcher Musiker trat 2024 in der Halbzeitshow des Super Bowl auf?', a: ['Usher', 'The Weeknd', 'Rihanna', 'Kendrick Lamar'] },
+
+    { k: 'emoji', p: 'Welcher Star ist das?', e: '💪🤖🇦🇹', a: ['Arnold Schwarzenegger', 'Sylvester Stallone', 'Jean-Claude Van Damme', 'Dolph Lundgren'] },
+    { k: 'emoji', p: 'Welcher Star ist das?', e: '🧤🌙🚶', a: ['Michael Jackson', 'Prince', 'Justin Timberlake', 'Elvis Presley'] },
+    { k: 'emoji', p: 'Welcher Star ist das?', e: '🥩👗🎤', a: ['Lady Gaga', 'Madonna', 'Cher', 'Katy Perry'] },
+    { k: 'emoji', p: 'Welcher Star ist das?', e: '👑🕺🎸🍔', a: ['Elvis Presley', 'Johnny Cash', 'Chuck Berry', 'Michael Jackson'] },
+    { k: 'emoji', p: 'Welcher Star ist das?', e: '👱‍♀️👠📸👜', a: ['Paris Hilton', 'Kim Kardashian', 'Heidi Klum', 'Victoria Beckham'] },
+
+    { k: 'quote', q: '„Top, die Wette gilt!“', p: 'Wer sagt das?', a: ['Thomas Gottschalk', 'Frank Elstner', 'Markus Lanz', 'Günther Jauch'] },
+    { k: 'quote', q: '„Ich habe fertig!“', p: 'Wer sagt das?', a: ['Giovanni Trapattoni', 'Lothar Matthäus', 'Rudi Völler', 'Franz Beckenbauer'] },
+    { k: 'quote', q: '„Schau\'n mer mal.“', p: 'Wessen Lebensmotto ist das?', a: ['Franz Beckenbauer', 'Sepp Maier', 'Uli Hoeneß', 'Karl-Heinz Rummenigge'] },
+    { k: 'quote', q: '„Ich habe heute leider kein Foto für dich.“', p: 'Wer sagt das?', a: ['Heidi Klum', 'Dieter Bohlen', 'Daniela Katzenberger', 'Sylvie Meis'] },
+
+    { k: 'year', q: 'In welchem Jahr heirateten Prinz Harry und Meghan Markle?', y: 2018 },
+    { k: 'year', q: 'In welchem Jahr lief die erste Sendung von „Wetten, dass..?“?', y: 1981 },
+    { k: 'year', q: 'In welchem Jahr lief die erste Staffel von „Germany\'s Next Topmodel“?', y: 2006 },
+    { k: 'year', q: 'In welchem Jahr startete das erste Dschungelcamp in Deutschland?', y: 2004 },
+    { k: 'year', q: 'In welchem Jahr gewann Leonardo DiCaprio seinen ersten Oscar?', y: 2016 },
+    { k: 'year', q: 'In welchem Jahr kam es zur berühmten Oscar-Ohrfeige von Will Smith?', y: 2022 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'musicals',
+  title: 'Musicals',
+  icon: '🎭',
+  questions: [
+    { k: 'mc', q: 'Wer komponierte „Cats“ und „Das Phantom der Oper“?', a: ['Andrew Lloyd Webber', 'Stephen Sondheim', 'Claude-Michel Schönberg', 'Elton John'] },
+    { k: 'mc', q: 'Auf wessen Gedichten basiert „Cats“?', a: ['T. S. Eliot', 'Edgar Allan Poe', 'Rudyard Kipling', 'Lewis Carroll'] },
+    { k: 'mc', q: 'Welches Musical lief von allen am längsten am Broadway?', a: ['Das Phantom der Oper', 'Chicago', 'Cats', 'Les Misérables'] },
+    { k: 'mc', q: 'Auf welcher Oper basiert das Musical „Rent“?', a: ['La Bohème', 'Carmen', 'La Traviata', 'Madame Butterfly'] },
+    { k: 'mc', q: 'Auf welchem Stück basiert „West Side Story“?', a: ['Romeo und Julia', 'Hamlet', 'Ein Sommernachtstraum', 'Othello'] },
+    { k: 'mc', q: 'Welches Musical spielt in einem Berliner Nachtclub der 1930er-Jahre?', a: ['Cabaret', 'Chicago', 'Evita', 'Sweet Charity'] },
+    { k: 'mc', q: 'Um wen geht es im Musical „Evita“?', a: ['Eva Perón', 'Frida Kahlo', 'Eva Braun', 'Evita Mendoza'] },
+    { k: 'mc', q: 'Wie heißt die Hauptfigur in „Les Misérables“?', a: ['Jean Valjean', 'Javert', 'Marius', 'Enjolras'] },
+    { k: 'mc', q: 'Wie heißt die grüne Hexe in „Wicked“?', a: ['Elphaba', 'Glinda', 'Nessarose', 'Dorothy'] },
+    { k: 'mc', q: 'In welcher Stadt läuft „Starlight Express“ seit 1988?', a: ['Bochum', 'Hamburg', 'Stuttgart', 'Füssen'] },
+    { k: 'mc', q: 'Was ist das Besondere an „Starlight Express“?', a: ['Die Darsteller fahren auf Rollschuhen', 'Es wird nur getanzt, nicht gesungen', 'Es spielt auf einem echten Zug', 'Das Publikum stimmt über das Ende ab'] },
+    { k: 'mc', q: 'Auf wessen Film basiert das Musical „Tanz der Vampire“?', a: ['Roman Polański', 'Francis Ford Coppola', 'Tim Burton', 'Werner Herzog'] },
+    { k: 'mc', q: 'Welche Musikrichtung prägt das Musical „Hamilton“?', a: ['Hip-Hop', 'Jazz', 'Country', 'Rock'] },
+    { k: 'mc', q: 'Wer spielte Sandy im Film „Grease“?', a: ['Olivia Newton-John', 'Stockard Channing', 'Farrah Fawcett', 'Jamie Lee Curtis'] },
+    { k: 'mc', q: 'Um welche Familie geht es in „The Sound of Music“?', a: ['Familie von Trapp', 'Familie Kennedy', 'Familie Kelly', 'Familie Mann'] },
+    { k: 'mc', q: 'Wer spielte Satine in „Moulin Rouge!“ (2001)?', a: ['Nicole Kidman', 'Catherine Zeta-Jones', 'Renée Zellweger', 'Kate Winslet'] },
+    { k: 'mc', q: 'In welcher Stadt spielt „La La Land“?', a: ['Los Angeles', 'New York', 'Paris', 'Chicago'] },
+    { k: 'mc', q: 'Wo lebt das Phantom in „Das Phantom der Oper“?', a: ['In den Kellergewölben der Pariser Oper', 'Im Glockenturm von Notre-Dame', 'In einem Schloss in den Alpen', 'In einem Londoner Theater'] },
+    { k: 'mc', q: 'Mit wessen Songs ist das Musical „Ich war noch niemals in New York“ gemacht?', a: ['Udo Jürgens', 'Udo Lindenberg', 'Peter Maffay', 'Reinhard Mey'] },
+    { k: 'mc', q: 'Wer schrieb das Musical „Hamilton“?', a: ['Lin-Manuel Miranda', 'Andrew Lloyd Webber', 'Stephen Sondheim', 'Jonathan Larson'] },
+
+    { k: 'emoji', p: 'Welches Musical ist das?', e: '🐱🐱🌙🗑️', a: ['Cats', 'Der König der Löwen', 'Starlight Express', 'Aristocats'] },
+    { k: 'emoji', p: 'Welches Musical ist das?', e: '👻🎭🎹', a: ['Das Phantom der Oper', 'Tanz der Vampire', 'Rebecca', 'Elisabeth'] },
+    { k: 'emoji', p: 'Welches Musical ist das?', e: '💚🧹🧙‍♀️', a: ['Wicked', 'Der Zauberer von Oz', 'Into the Woods', 'Shrek'] },
+    { k: 'emoji', p: 'Welches Musical ist das?', e: '🧛🦇💃', a: ['Tanz der Vampire', 'Dracula', 'Das Phantom der Oper', 'Rocky Horror Show'] },
+    { k: 'emoji', p: 'Welches Musical ist das?', e: '🚂🛼⭐', a: ['Starlight Express', 'Chicago', 'Cats', 'A Chorus Line'] },
+    { k: 'emoji', p: 'Welches Musical ist das?', e: '🏝️🇬🇷💒👰', a: ['Mamma Mia!', 'Grease', 'Hairspray', 'Sister Act'] },
+    { k: 'emoji', p: 'Welches Musical ist das?', e: '🇫🇷🚩⛓️🍞', a: ['Les Misérables', 'Das Phantom der Oper', 'Moulin Rouge!', 'Der Glöckner von Notre Dame'] },
+    { k: 'emoji', p: 'Welches Musical ist das?', e: '🏔️👨‍👩‍👧‍👦🎶⛪', a: ['The Sound of Music', 'Mary Poppins', 'Heidi', 'Ludwig²'] },
+    { k: 'emoji', p: 'Welches Musical ist das?', e: '🚗🎓💋🕶️', a: ['Grease', 'Hairspray', 'Footloose', 'Dirty Dancing'] },
+
+    { k: 'quote', q: '„Don\'t Cry for Me Argentina“', p: 'Aus welchem Musical stammt der Song?', a: ['Evita', 'West Side Story', 'Chicago', 'Les Misérables'] },
+    { k: 'quote', q: '„Willkommen, bienvenue, welcome …“', p: 'Aus welchem Musical stammt der Song?', a: ['Cabaret', 'Chicago', 'Moulin Rouge!', 'Mamma Mia!'] },
+    { k: 'quote', q: '„Defying Gravity“', p: 'Aus welchem Musical stammt der Song?', a: ['Wicked', 'Starlight Express', 'Mary Poppins', 'Hamilton'] },
+    { k: 'quote', q: '„The Music of the Night“', p: 'Aus welchem Musical stammt der Song?', a: ['Das Phantom der Oper', 'Cats', 'Tanz der Vampire', 'Jesus Christ Superstar'] },
+    { k: 'quote', q: '„I Dreamed a Dream“', p: 'Aus welchem Musical stammt der Song?', a: ['Les Misérables', 'Evita', 'Mamma Mia!', 'Wicked'] },
+    { k: 'quote', q: '„Summer Nights“', p: 'Aus welchem Musical stammt der Song?', a: ['Grease', 'Hairspray', 'Dirty Dancing', 'Mamma Mia!'] },
+    { k: 'quote', q: '„Do-Re-Mi“', p: 'Aus welchem Musical stammt der Song?', a: ['The Sound of Music', 'Mary Poppins', 'My Fair Lady', 'Annie'] },
+    { k: 'quote', q: '„Die unstillbare Gier“', p: 'Aus welchem Musical stammt der Song?', a: ['Tanz der Vampire', 'Elisabeth', 'Rebecca', 'Das Phantom der Oper'] },
+
+    { k: 'year', q: 'In welchem Jahr wurde „Cats“ in London uraufgeführt?', y: 1981 },
+    { k: 'year', q: 'In welchem Jahr wurde „Das Phantom der Oper“ in London uraufgeführt?', y: 1986 },
+    { k: 'year', q: 'In welchem Jahr hatte „West Side Story“ Premiere am Broadway?', y: 1957 },
+    { k: 'year', q: 'In welchem Jahr startete „Starlight Express“ in Bochum?', y: 1988 },
+    { k: 'year', q: 'In welchem Jahr hatte „Hamilton“ Premiere am Broadway?', y: 2015 },
+    { k: 'year', q: 'In welchem Jahr hatte „Wicked“ Premiere am Broadway?', y: 2003 },
+    { k: 'year', q: 'In welchem Jahr kam der Film „Grease“ ins Kino?', y: 1978 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'wissen',
+  title: 'Unnützes Wissen',
+  icon: '🤓',
+  questions: [
+    { k: 'mc', q: 'Wie viele Herzen hat ein Oktopus?', a: ['3', '1', '2', '8'] },
+    { k: 'mc', q: 'Welche Farbe hat das Blut eines Oktopus?', a: ['Blau', 'Grün', 'Rot', 'Farblos'] },
+    { k: 'mc', q: 'Welche Form hat der Kot eines Wombats?', a: ['Würfelförmig', 'Spiralförmig', 'Sternförmig', 'Kugelrund'] },
+    { k: 'mc', q: 'Welche dieser Früchte ist botanisch gesehen eine Beere?', a: ['Banane', 'Erdbeere', 'Himbeere', 'Kirsche'] },
+    { k: 'mc', q: 'Wie lange dauerte der kürzeste Krieg der Geschichte (Großbritannien gegen Sansibar, 1896)?', a: ['Unter einer Stunde', 'Einen Tag', 'Eine Woche', 'Einen Monat'] },
+    { k: 'mc', q: 'Wie viele Knochen hat ein erwachsener Mensch?', a: ['206', '187', '231', '312'] },
+    { k: 'mc', q: 'Kleopatra lebte zeitlich näher an …', a: ['der Mondlandung', 'dem Bau der Cheops-Pyramide', 'dem Ende der letzten Eiszeit', 'der Erfindung des Rades'] },
+    { k: 'mc', q: 'Welches Land hat (mit Überseegebieten) die meisten Zeitzonen?', a: ['Frankreich', 'Russland', 'USA', 'China'] },
+    { k: 'mc', q: 'Welches Tier schläft bis zu 22 Stunden am Tag?', a: ['Koala', 'Faultier', 'Hauskatze', 'Löwe'] },
+    { k: 'mc', q: 'Welches Lebensmittel wurde in ägyptischen Gräbern gefunden – und war nach Jahrtausenden noch genießbar?', a: ['Honig', 'Brot', 'Käse', 'Datteln'] },
+    { k: 'mc', q: 'Um wie viel wächst der Eiffelturm im Sommer durch die Hitze?', a: ['Etwa 15 Zentimeter', 'Etwa 2 Millimeter', 'Etwa 1 Meter', 'Etwa 5 Meter'] },
+    { k: 'mc', q: 'Warum sind Flamingos rosa?', a: ['Wegen ihres Futters', 'Wegen der Sonne', 'Das ist ihre Paarungsfarbe', 'Wegen des Salzwassers'] },
+    { k: 'mc', q: 'Als was wurde Ketchup in den 1830er-Jahren in den USA verkauft?', a: ['Als Medizin', 'Als Haarfärbemittel', 'Als Tinte', 'Als Putzmittel'] },
+    { k: 'mc', q: 'Was ist heißer?', a: ['Ein Blitz', 'Die Oberfläche der Sonne', 'Lava', 'Eine Schweißbrennerflamme'] },
+    { k: 'mc', q: 'Welches Tier hat Fingerabdrücke, die denen von Menschen zum Verwechseln ähnlich sind?', a: ['Koala', 'Schimpanse', 'Waschbär', 'Erdmännchen'] },
+    { k: 'mc', q: 'Wie viele Beine hat ein Schmetterling?', a: ['6', '4', '8', '2'] },
+    { k: 'mc', q: 'Welches Organ kann sich nach einer Teilentfernung wieder nachbilden?', a: ['Die Leber', 'Die Niere', 'Die Lunge', 'Das Herz'] },
+    { k: 'mc', q: 'Welches Tier kann nicht rückwärts laufen?', a: ['Känguru', 'Pinguin', 'Krokodil', 'Pferd'] },
+    { k: 'mc', q: 'Was ist ein Vielfraß?', a: ['Ein Marder', 'Ein Fisch', 'Ein Vogel', 'Ein Insekt'] },
+    { k: 'mc', q: 'Wie heißt die Angst vor langen Wörtern?', a: ['Hippopotomonstrosesquippedaliophobie', 'Arachibutyrophobie', 'Triskaidekaphobie', 'Nomophobie'] },
+
+    { k: 'emoji', p: 'Welche Redewendung ist das?', e: '🐷🍀', a: ['Schwein gehabt', 'Die Sau rauslassen', 'Perlen vor die Säue werfen', 'Kein Schwein ruft mich an'] },
+    { k: 'emoji', p: 'Welche Redewendung ist das?', e: '🍅👀', a: ['Tomaten auf den Augen haben', 'Rot sehen', 'Ins Auge fallen', 'Augen zu und durch'] },
+    { k: 'emoji', p: 'Welche Redewendung ist das?', e: '🐦✋🕊️🏠', a: ['Lieber den Spatz in der Hand als die Taube auf dem Dach', 'Wer zuerst kommt, mahlt zuerst', 'Ein Vogel, der früh singt, frisst die Katz', 'Die Tauben pfeifen es von den Dächern'] },
+    { k: 'emoji', p: 'Welche Redewendung ist das?', e: '🚉❓', a: ['Ich verstehe nur Bahnhof', 'Der Zug ist abgefahren', 'Auf dem Abstellgleis stehen', 'Bahnhof Zoo'] },
+    { k: 'emoji', p: 'Welche Redewendung ist das?', e: '🐻💃', a: ['Da steppt der Bär', 'Einen Bären aufbinden', 'Bärenhunger haben', 'Einen Bärendienst erweisen'] },
+    { k: 'emoji', p: 'Welche Redewendung ist das?', e: '🐱🛍️', a: ['Die Katze im Sack kaufen', 'Die Katze aus dem Sack lassen', 'Für die Katz sein', 'Wie die Katze um den heißen Brei'] },
+    { k: 'emoji', p: 'Welche Redewendung ist das?', e: '🔨📌', a: ['Den Nagel auf den Kopf treffen', 'Etwas an den Nagel hängen', 'Nägel mit Köpfen machen', 'Auf den Putz hauen'] },
+
+    { k: 'year', q: 'In welchem Jahr wurde die Bluejeans patentiert?', y: 1873 },
+    { k: 'year', q: 'In welchem Jahr wurde Coca-Cola erfunden?', y: 1886 },
+    { k: 'year', q: 'In welchem Jahr erfand Hans Riegel die Haribo-Gummibärchen (damals „Tanzbären“)?', y: 1922 },
+    { k: 'year', q: 'In welchem Jahr wurde die erste SMS verschickt?', y: 1992 },
+    { k: 'year', q: 'In welchem Jahr wurde der Eiffelturm eröffnet?', y: 1889 },
+    { k: 'year', q: 'In welchem Jahr kam das erste iPhone auf den Markt?', y: 2007 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'sport',
+  title: 'Sport',
+  icon: '⚽',
+  questions: [
+    { k: 'mc', q: 'Wie oft wurde die deutsche Männer-Nationalmannschaft Fußball-Weltmeister?', a: ['4', '3', '5', '2'] },
+    { k: 'mc', q: 'Wer schoss im WM-Finale 2014 das Siegtor für Deutschland?', a: ['Mario Götze', 'Thomas Müller', 'André Schürrle', 'Miroslav Klose'] },
+    { k: 'mc', q: 'Wie lang ist ein Marathon?', a: ['42,195 km', '40,000 km', '42,000 km', '43,195 km'] },
+    { k: 'mc', q: 'In welcher Sportart gibt es einen „Albatros“?', a: ['Golf', 'Segeln', 'Tennis', 'Badminton'] },
+    { k: 'mc', q: 'Welcher Tennisspieler gewann die meisten Wimbledon-Titel im Herren-Einzel?', a: ['Roger Federer', 'Novak Djokovic', 'Pete Sampras', 'Björn Borg'] },
+    { k: 'mc', q: 'Wie alt war Boris Becker bei seinem ersten Wimbledon-Sieg?', a: ['17', '16', '19', '21'] },
+    { k: 'mc', q: 'Welche Farbe hat das Trikot des Gesamtführenden der Tour de France?', a: ['Gelb', 'Grün', 'Rot', 'Weiß'] },
+    { k: 'mc', q: 'Wer hält den Weltrekord über 100 Meter (9,58 s)?', a: ['Usain Bolt', 'Carl Lewis', 'Tyson Gay', 'Yohan Blake'] },
+    { k: 'mc', q: 'In welcher deutschen Stadt fanden 1972 Olympische Sommerspiele statt?', a: ['München', 'Berlin', 'Stuttgart', 'Hamburg'] },
+    { k: 'mc', q: 'Wer gewann wie Michael Schumacher sieben Formel-1-WM-Titel?', a: ['Lewis Hamilton', 'Sebastian Vettel', 'Ayrton Senna', 'Alain Prost'] },
+    { k: 'mc', q: 'Wie viele Punkte bringt ein Touchdown im American Football (ohne Extrapunkt)?', a: ['6', '7', '3', '5'] },
+    { k: 'mc', q: 'In welcher Sportart gibt es „Strike“ und „Spare“?', a: ['Bowling', 'Baseball', 'Cricket', 'Darts'] },
+    { k: 'mc', q: 'Wie hoch hängt ein Basketballkorb?', a: ['3,05 m', '2,85 m', '3,25 m', '3,50 m'] },
+    { k: 'mc', q: 'Wie heißt die Trophäe der nordamerikanischen Eishockey-Liga NHL?', a: ['Stanley Cup', 'Vince Lombardi Trophy', 'Larry O\'Brien Trophy', 'Commissioner\'s Trophy'] },
+    { k: 'mc', q: 'In welcher Sportart wurde Magdalena Neuner Olympiasiegerin?', a: ['Biathlon', 'Skispringen', 'Rodeln', 'Langlauf'] },
+    { k: 'mc', q: 'Für welches NBA-Team spielte Dirk Nowitzki seine ganze Karriere?', a: ['Dallas Mavericks', 'Los Angeles Lakers', 'Chicago Bulls', 'San Antonio Spurs'] },
+    { k: 'mc', q: 'Wie lange dauert ein Handballspiel (reguläre Spielzeit)?', a: ['60 Minuten', '90 Minuten', '40 Minuten', '70 Minuten'] },
+    { k: 'mc', q: 'Wer gewann den Ballon d\'Or am häufigsten?', a: ['Lionel Messi', 'Cristiano Ronaldo', 'Michel Platini', 'Johan Cruyff'] },
+    { k: 'mc', q: 'Wie viele Spieler einer Volleyballmannschaft stehen gleichzeitig auf dem Feld?', a: ['6', '5', '7', '8'] },
+    { k: 'mc', q: 'Aus welchem Land stammt die Sportart Judo?', a: ['Japan', 'China', 'Korea', 'Thailand'] },
+
+    { k: 'emoji', p: 'Welche Sportart ist das?', e: '🧹🧊🪨', a: ['Curling', 'Eisstockschießen', 'Eishockey', 'Bobfahren'] },
+    { k: 'emoji', p: 'Welche Sportart ist das?', e: '🏊🚴🏃', a: ['Triathlon', 'Moderner Fünfkampf', 'Zehnkampf', 'Biathlon'] },
+    { k: 'emoji', p: 'Welche Sportart ist das?', e: '⛷️🎯', a: ['Biathlon', 'Triathlon', 'Ski alpin', 'Skeleton'] },
+    { k: 'emoji', p: 'Welche Sportart ist das?', e: '🐎🏑', a: ['Polo', 'Dressurreiten', 'Hockey', 'Springreiten'] },
+    { k: 'emoji', p: 'Welche Sportart ist das?', e: '🏹🎯', a: ['Bogenschießen', 'Darts', 'Sportschießen', 'Speerwurf'] },
+    { k: 'emoji', p: 'Welche Sportart ist das?', e: '🛷🧊🚀', a: ['Rodeln', 'Curling', 'Eiskunstlauf', 'Snowboard'] },
+
+    { k: 'quote', q: '„Der Ball ist rund und das Spiel dauert 90 Minuten.“', p: 'Wer sagte das?', a: ['Sepp Herberger', 'Franz Beckenbauer', 'Otto Rehhagel', 'Helmut Schön'] },
+    { k: 'quote', q: '„Flieg wie ein Schmetterling, stich wie eine Biene.“', p: 'Wer sagte das?', a: ['Muhammad Ali', 'Mike Tyson', 'George Foreman', 'Joe Frazier'] },
+    { k: 'quote', q: '„Mailand oder Madrid – Hauptsache Italien!“', p: 'Wer sagte das?', a: ['Andreas Möller', 'Lothar Matthäus', 'Thomas Häßler', 'Lukas Podolski'] },
+    { k: 'quote', q: '„Haste Scheiße am Fuß, haste Scheiße am Fuß.“', p: 'Wer sagte das?', a: ['Andreas Brehme', 'Rudi Völler', 'Mario Basler', 'Stefan Effenberg'] },
+
+    { k: 'year', q: 'In welchem Jahr gewann Deutschland das „Wunder von Bern“?', y: 1954 },
+    { k: 'year', q: 'In welchem Jahr fand das „Sommermärchen“ (Fußball-WM in Deutschland) statt?', y: 2006 },
+    { k: 'year', q: 'In welchem Jahr startete die erste Bundesliga-Saison?', y: 1963 },
+    { k: 'year', q: 'In welchem Jahr fanden die ersten Olympischen Spiele der Neuzeit statt?', y: 1896 },
+    { k: 'year', q: 'In welchem Jahr lief Usain Bolt seinen 100-Meter-Weltrekord?', y: 2009 },
+    { k: 'year', q: 'In welchem Jahr gewann Boris Becker zum ersten Mal Wimbledon?', y: 1985 }
+  ]
+},
+
+/* ======================================================================= */
+{
+  id: 'serien',
+  title: 'Serien & TV',
+  icon: '📺',
+  questions: [
+    { k: 'mc', q: 'Wie heißt das Café in „Friends“?', a: ['Central Perk', 'MacLaren\'s', 'Luke\'s Diner', 'Monk\'s Café'] },
+    { k: 'mc', q: 'Wie heißt die Bar in „How I Met Your Mother“?', a: ['MacLaren\'s', 'Central Perk', 'Moe\'s', 'Cheers'] },
+    { k: 'mc', q: 'In welcher Stadt spielt „Breaking Bad“?', a: ['Albuquerque', 'Las Vegas', 'Phoenix', 'El Paso'] },
+    { k: 'mc', q: 'Wie heißt der Kontinent der sieben Königslande in „Game of Thrones“?', a: ['Westeros', 'Essos', 'Mittelerde', 'Narnia'] },
+    { k: 'mc', q: 'Wie heißt die Kleinstadt in „Stranger Things“?', a: ['Hawkins', 'Derry', 'Twin Peaks', 'Riverdale'] },
+    { k: 'mc', q: 'Wie heißt der Captain in der Original-Serie „Raumschiff Enterprise“?', a: ['James T. Kirk', 'Jean-Luc Picard', 'Kathryn Janeway', 'Benjamin Sisko'] },
+    { k: 'mc', q: 'Welche Serie spielt beim Papiergroßhändler „Dunder Mifflin“?', a: ['The Office', 'Stromberg', 'Parks and Recreation', 'Scrubs'] },
+    { k: 'mc', q: 'Bei welcher Firma arbeitet Bernd Stromberg?', a: ['Capitol Versicherung', 'Dunder Mifflin', 'Allianz', 'Schadensregulierung AG'] },
+    { k: 'mc', q: 'Wie heißt die Nachbarin der Nerds in „The Big Bang Theory“?', a: ['Penny', 'Bernadette', 'Amy', 'Leslie'] },
+    { k: 'mc', q: 'Wessen Gesicht zeigen die Masken der Räuber in „Haus des Geldes“?', a: ['Salvador Dalí', 'Pablo Picasso', 'Guy Fawkes', 'Che Guevara'] },
+    { k: 'mc', q: 'Aus welchem Land stammt „Squid Game“?', a: ['Südkorea', 'Japan', 'China', 'Thailand'] },
+    { k: 'mc', q: 'In welcher Stadt spielte die „Lindenstraße“?', a: ['München', 'Köln', 'Berlin', 'Hamburg'] },
+    { k: 'mc', q: 'Welches Bier trinkt Homer Simpson am liebsten?', a: ['Duff', 'Buzz', 'Fudd', 'Moe\'s Special'] },
+    { k: 'mc', q: 'In welchem Ort spielt die deutsche Netflix-Serie „Dark“?', a: ['Winden', 'Wilsede', 'Wendeburg', 'Waldau'] },
+    { k: 'mc', q: 'Wie heißt Sherlock Holmes\' Erzfeind?', a: ['Moriarty', 'Mycroft', 'Lestrade', 'Moran'] },
+    { k: 'mc', q: 'Welchen Beruf hat Walter White zu Beginn von „Breaking Bad“?', a: ['Chemielehrer', 'Apotheker', 'Polizist', 'Anwalt'] },
+    { k: 'mc', q: 'Wie heißt der Erfinder von „Die Simpsons“?', a: ['Matt Groening', 'Seth MacFarlane', 'Trey Parker', 'Mike Judge'] },
+
+    { k: 'emoji', p: 'Welche Serie ist das?', e: '🧪🚐💰', a: ['Breaking Bad', 'Narcos', 'Ozark', 'Better Call Saul'] },
+    { k: 'emoji', p: 'Welche Serie ist das?', e: '🐉❄️👑🗡️', a: ['Game of Thrones', 'The Witcher', 'Vikings', 'Der Herr der Ringe: Die Ringe der Macht'] },
+    { k: 'emoji', p: 'Welche Serie ist das?', e: '☕🛋️👫👫👫', a: ['Friends', 'How I Met Your Mother', 'The Big Bang Theory', 'Two and a Half Men'] },
+    { k: 'emoji', p: 'Welche Serie ist das?', e: '🚲🔦👾🧇', a: ['Stranger Things', 'Dark', 'Wednesday', 'The Umbrella Academy'] },
+    { k: 'emoji', p: 'Welche Serie ist das?', e: '🎭🔴🏦💶', a: ['Haus des Geldes', 'Prison Break', 'Lupin', 'Ozark'] },
+    { k: 'emoji', p: 'Welche Serie ist das?', e: '🦑🎮💸', a: ['Squid Game', 'Alice in Borderland', 'Black Mirror', 'Westworld'] },
+    { k: 'emoji', p: 'Welche Serie ist das?', e: '🍩🍺💛👨‍👩‍👧‍👦', a: ['Die Simpsons', 'Family Guy', 'Futurama', 'King of Queens'] },
+    { k: 'emoji', p: 'Welche Serie ist das?', e: '👑🇬🇧🫖', a: ['The Crown', 'Bridgerton', 'Downton Abbey', 'Victoria'] },
+
+    { k: 'quote', q: '„Winter is coming.“', p: 'Aus welcher Serie stammt das?', a: ['Game of Thrones', 'The Witcher', 'Vikings', 'Outlander'] },
+    { k: 'quote', q: '„Bazinga!“', p: 'Wer sagt das?', a: ['Sheldon Cooper', 'Barney Stinson', 'Chandler Bing', 'Charlie Harper'] },
+    { k: 'quote', q: '„Say my name.“', p: 'Wer sagt das?', a: ['Walter White', 'Tony Soprano', 'Saul Goodman', 'Tommy Shelby'] },
+    { k: 'quote', q: '„How you doin\'?“', p: 'Wer sagt das?', a: ['Joey Tribbiani', 'Barney Stinson', 'Chandler Bing', 'Charlie Harper'] },
+    { k: 'quote', q: '„Legen – wait for it – dary!“', p: 'Wer sagt das?', a: ['Barney Stinson', 'Ted Mosby', 'Joey Tribbiani', 'Sheldon Cooper'] },
+    { k: 'quote', q: '„D\'oh!“', p: 'Wer sagt das?', a: ['Homer Simpson', 'Bart Simpson', 'Peter Griffin', 'Fry'] },
+
+    { k: 'year', q: 'In welchem Jahr lief der erste „Tatort“?', y: 1970 },
+    { k: 'year', q: 'In welchem Jahr lief die erste Folge der „Lindenstraße“?', y: 1985 },
+    { k: 'year', q: 'In welchem Jahr startete „Die Simpsons“ als eigene Serie?', y: 1989 },
+    { k: 'year', q: 'In welchem Jahr lief die erste Folge von „Friends“?', y: 1994 },
+    { k: 'year', q: 'In welchem Jahr startete „Game of Thrones“?', y: 2011 },
+    { k: 'year', q: 'In welchem Jahr startete „Breaking Bad“?', y: 2008 },
+    { k: 'year', q: 'In welchem Jahr lief „Wer wird Millionär?“ zum ersten Mal in Deutschland?', y: 1999 }
   ]
 }];

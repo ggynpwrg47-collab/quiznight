@@ -37,6 +37,7 @@ var Sound = (function () {
 
   return {
     toggle: function () { muted = !muted; return !muted; },
+    isOn: function () { return !muted; },
     join: function () { tone(660, 0, 0.12, 'triangle'); tone(990, 0.1, 0.18, 'triangle'); },
     question: function () { tone(523, 0, 0.15, 'sine', 0.15); tone(784, 0.12, 0.25, 'sine', 0.15); },
     tick: function () { tone(1200, 0, 0.05, 'square', 0.05); },

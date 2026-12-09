@@ -122,17 +122,50 @@
     var prev = state;
     state = msg;
     joined = true;
-    hideOverlay();
+    if (msg.paused) {
+      if (!prev || !prev.paused) renderPause();
+    } else {
+      hideOverlay();
+    }
     if (prev && prev.phase !== msg.phase && msg.phase === 'question') buzz(40);
     if (prev && prev.phase !== msg.phase && msg.phase === 'reveal' && msg.res && msg.res.correct) buzz([60, 60, 60]);
     render();
+  }
+
+  function inGame() {
+    return state.phase === 'question' || state.phase === 'reveal' || state.phase === 'scores';
   }
 
   function head() {
     var m = state.me;
     return '<div class="head"><span class="av">' + esc(m.avatar) + '</span><span>' + esc(m.name) + '</span>' +
       (state.vip ? '<span title="Spielleitung">👑</span>' : '') +
-      '<span class="sc">' + m.score + ' Pkt.</span></div>';
+      '<span class="sc">' + m.score + ' Pkt.</span>' +
+      (inGame() ? '<button class="pause" data-pause>⏸</button>' : '') + '</div>';
+  }
+
+  function bindHead() {
+    var b = app.querySelector('[data-pause]');
+    if (b) b.onclick = function () { buzz(20); send({ t: 'pause' }); };
+  }
+
+  function renderPause() {
+    var html = '<div class="big-emoji">⏸</div><h1>Pause</h1>' +
+      '<button class="btn" id="resume">▶ Weiter spielen</button>';
+    if (state.vip) {
+      html += '<button class="btn ghost" id="menu">🏠 Zurück zum Menü</button>' +
+        '<div class="muted" style="font-size:14px">Beim Menü wird die Runde beendet, alle Spieler bleiben im Raum.</div>';
+    } else {
+      html += '<div class="muted">Nur die Spielleitung kann zum Menü zurück.</div>';
+    }
+    showOverlay(html);
+    document.getElementById('resume').onclick = function () { send({ t: 'resume' }); };
+    var m = document.getElementById('menu');
+    if (m) m.onclick = function () {
+      if (m.getAttribute('data-sure')) { send({ t: 'menu' }); return; }
+      m.setAttribute('data-sure', '1');
+      m.textContent = 'Wirklich beenden? Nochmal tippen';
+    };
   }
 
   function vipNext(label) {
@@ -144,8 +177,19 @@
   }
 
   function render() {
+    renderScreen();
+    bindHead();
+  }
+
+  function renderScreen() {
     var s = state;
     if (s.phase === 'lobby') {
+      var catsHtml = s.vip
+        ? '<div class="muted">Kategorien</div><div class="cat-grid">' + s.catsAll.map(function (c) {
+            return '<button data-c="' + c.id + '"' + (s.cats.indexOf(c.id) >= 0 ? ' class="sel"' : '') + '>' + c.icon + ' ' + esc(c.title) + '</button>';
+          }).join('') + '</div>'
+        : '<div class="muted">Kategorien: ' + s.catsAll.filter(function (c) { return s.cats.indexOf(c.id) >= 0; })
+            .map(function (c) { return c.icon + ' ' + esc(c.title); }).join(', ') + '</div>';
       var ctrl = s.vip
         ? '<div class="muted">Du bist die Spielleitung 👑<br>Wie lang soll die Runde sein?</div>' +
           '<div class="seg">' + [10, 15, 20].map(function (n) {
@@ -154,7 +198,20 @@
           '<button class="btn" id="start">Spiel starten (' + s.players + (s.players === 1 ? ' Spieler' : ' Spieler') + ')</button>'
         : '<div class="muted">Warte, bis die Spielleitung startet …</div>';
       app.innerHTML = head() + '<div class="center"><div class="big-emoji">' + esc(s.me.avatar) + '</div>' +
-        '<h1>Du bist dabei!</h1><div class="muted">Schau auf den Fernseher 📺</div>' + ctrl + '</div>';
+        '<h1>Du bist dabei!</h1><div class="muted">Schau auf den Fernseher 📺</div>' + catsHtml + ctrl + '</div>';
+      var cb = app.querySelectorAll('.cat-grid button');
+      for (var c = 0; c < cb.length; c++) {
+        cb[c].onclick = function () {
+          var id = this.getAttribute('data-c');
+          var cats = s.cats.slice();
+          var at = cats.indexOf(id);
+          if (at >= 0) { if (cats.length === 1) return; cats.splice(at, 1); }   // mind. eine Kategorie
+          else cats.push(id);
+          s.cats = cats;
+          send({ t: 'cats', cats: cats });
+          render();
+        };
+      }
       var seg = app.querySelectorAll('.seg button');
       for (var i = 0; i < seg.length; i++) {
         seg[i].onclick = function () { gameLength = +this.getAttribute('data-n'); render(); };

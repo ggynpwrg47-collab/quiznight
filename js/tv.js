@@ -4,13 +4,15 @@
   var MAX_PLAYERS = 8;
   var Q_TIME = 20;        // Sekunden pro Frage
   var YEAR_TIME = 25;     // Sekunden pro Schätzfrage
+  var YEAR_MIN = 1850;
   var REVEAL_MS = 7000;   // Auflösung anzeigen
   var SCORES_MS = 6000;   // Zwischenstand anzeigen
   var COLORS = ['#ff5d73', '#ffd166', '#2ec4b6', '#9d8cff', '#4cc9f0', '#f15bb5', '#9ef01a', '#ff8c42'];
   var SHAPES = ['▲', '◆', '●', '■'];
+  var KIND = { mc: 'Wissen', emoji: 'Emoji-Rätsel', quote: 'Zitat', year: 'Schätzfrage' };
 
   var app = document.getElementById('app');
-  var pack = QUESTION_PACKS[0];
+  var packs = QUESTION_PACKS;
 
   var code = null;
   var net = null;
@@ -20,7 +22,10 @@
   var phase = 'connecting';  // connecting | lobby | question | reveal | scores | final | error
   var game = null;
   var timers = [];
+  var pending = null;        // nächster geplanter Schritt { fn, at }
+  var paused = null;         // { at, fn, left } während der Pause
   var used = {};             // bereits gestellte Fragen (pro Sitzung)
+  var selectedCats = packs.map(function (p) { return p.id; });
 
   /* ------------------------------------------------------------ Hilfen */
   function esc(s) {
@@ -40,14 +45,22 @@
     for (var i = 0; i < players.length; i++) if (players[i].id === pid) return players[i];
     return null;
   }
+  function getPack(id) {
+    for (var i = 0; i < packs.length; i++) if (packs[i].id === id) return packs[i];
+    return null;
+  }
   function connected() {
     return players.filter(function (p) { return p.connId; });
   }
   function clearTimers() {
     timers.forEach(function (t) { clearTimeout(t); clearInterval(t); });
     timers = [];
+    pending = null;
   }
-  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function schedule(fn, ms) {
+    pending = { fn: fn, at: Date.now() + ms };
+    timers.push(setTimeout(function () { pending = null; fn(); }, ms));
+  }
   function ranked() {
     return players.slice().sort(function (a, b) { return b.score - a.score; });
   }
@@ -55,6 +68,9 @@
     var r = ranked();
     for (var i = 0; i < r.length; i++) if (r[i].score === p.score) return i + 1;
     return r.length;
+  }
+  function inGame() {
+    return phase === 'question' || phase === 'reveal' || phase === 'scores';
   }
 
   function joinUrl() {
@@ -140,13 +156,22 @@
     if (!player) return;
     var isVip = player.id === vipId;
 
-    if (msg.t === 'start' && isVip && phase === 'lobby') {
+    if (msg.t === 'cats' && isVip && phase === 'lobby') {
+      var cats = (msg.cats || []).filter(function (id) { return getPack(id); });
+      if (cats.length) { selectedCats = cats; broadcast(); render(); }
+    } else if (msg.t === 'start' && isVip && phase === 'lobby') {
       var n = [10, 15, 20].indexOf(msg.count) >= 0 ? msg.count : 15;
       startGame(n);
-    } else if (msg.t === 'answer' && phase === 'question') {
+    } else if (msg.t === 'answer' && phase === 'question' && !paused) {
       submitAnswer(player, msg);
-    } else if (msg.t === 'next' && isVip) {
+    } else if (msg.t === 'next' && isVip && !paused) {
       skip();
+    } else if (msg.t === 'pause') {
+      pause();
+    } else if (msg.t === 'resume') {
+      resume();
+    } else if (msg.t === 'menu' && isVip) {
+      backToLobby();
     } else if (msg.t === 'again' && isVip && phase === 'final') {
       backToLobby();
     }
@@ -159,16 +184,21 @@
       phase: phase,
       code: code,
       vip: p.id === vipId,
+      paused: !!paused,
       players: connected().length,
       me: { name: p.name, avatar: p.avatar, color: p.color, score: p.score }
     };
+    if (phase === 'lobby') {
+      s.cats = selectedCats;
+      s.catsAll = packs.map(function (pk) { return { id: pk.id, title: pk.title, icon: pk.icon, n: pk.questions.length }; });
+    }
     if (game) {
       var q = game.qs[game.i];
       s.num = game.i + 1;
       s.total = game.qs.length;
       if (phase === 'question' && q) {
-        s.q = { kind: q.k === 'year' ? 'year' : 'mc', answered: p.answer !== null, startedAt: q.startedAt };
-        if (q.k === 'year') { s.q.min = 1930; s.q.max = new Date().getFullYear(); }
+        s.q = { kind: q.k === 'year' ? 'year' : 'mc', answered: p.answer !== null };
+        if (q.k === 'year') { s.q.min = YEAR_MIN; s.q.max = new Date().getFullYear(); }
         else s.q.options = q.options;
       }
       if (phase === 'reveal' && q) {
@@ -181,33 +211,42 @@
 
   function broadcast() { players.forEach(sendState); }
 
-  /* ------------------------------------------------------------ Spielablauf */
-  function pickQuestions(n) {
+  /* ------------------------------------------------------------ Fragen auswählen */
+  // Aus einer Kategorie m Fragen ziehen, mit gesunder Mischung der Fragetypen
+  function pickFromPack(pack, m) {
     var byKind = { mc: [], emoji: [], quote: [], year: [] };
     pack.questions.forEach(function (q, i) { byKind[q.k].push(i); });
-    var want = {
-      year: Math.round(n * 0.15),
-      emoji: Math.round(n * 0.2),
-      quote: Math.round(n * 0.1)
-    };
-    want.mc = n - want.year - want.emoji - want.quote;
-
-    var picked = [];
-    Object.keys(want).forEach(function (k) {
+    var want = { year: Math.round(m * 0.15), emoji: Math.round(m * 0.2), quote: Math.round(m * 0.1) };
+    want.mc = m - want.year - want.emoji - want.quote;
+    function key(i) { return pack.id + ':' + i; }
+    function ordered(list) {
       // Unbenutzte Fragen zuerst, damit sich in einer Sitzung möglichst nichts wiederholt
-      var fresh = shuffle(byKind[k].filter(function (i) { return !used[i]; }));
-      var old = shuffle(byKind[k].filter(function (i) { return used[i]; }));
-      picked = picked.concat(fresh.concat(old).slice(0, want[k]));
-    });
-    picked = shuffle(picked);
-    // Nicht direkt mit einer Schätzfrage beginnen
-    if (picked.length > 1 && pack.questions[picked[0]].k === 'year') {
-      var t = picked[0]; picked[0] = picked[1]; picked[1] = t;
+      return shuffle(list.filter(function (i) { return !used[key(i)]; }))
+        .concat(shuffle(list.filter(function (i) { return used[key(i)]; })));
     }
-    return picked.map(function (i) {
-      used[i] = true;
-      var src = pack.questions[i];
-      var q = { k: src.k, src: src };
+    var picked = [];
+    Object.keys(want).forEach(function (k) { picked = picked.concat(ordered(byKind[k]).slice(0, want[k])); });
+    if (picked.length < m) {   // zu wenige eines Typs → mit anderen auffüllen
+      var rest = ordered(pack.questions.map(function (q, i) { return i; })
+        .filter(function (i) { return picked.indexOf(i) < 0; }));
+      picked = picked.concat(rest.slice(0, m - picked.length));
+    }
+    return picked.map(function (i) { used[key(i)] = true; return { pack: pack, src: pack.questions[i] }; });
+  }
+
+  function pickQuestions(n) {
+    var cats = shuffle(selectedCats.map(getPack).filter(Boolean));
+    var quota = cats.map(function (c, i) { return Math.floor(n / cats.length) + (i < n % cats.length ? 1 : 0); });
+    var all = [];
+    cats.forEach(function (c, i) { all = all.concat(pickFromPack(c, Math.min(quota[i], c.questions.length))); });
+    all = shuffle(all);
+    // Nicht direkt mit einer Schätzfrage beginnen
+    for (var i = 1; i < all.length && all[0].src.k === 'year'; i++) {
+      if (all[i].src.k !== 'year') { var t = all[0]; all[0] = all[i]; all[i] = t; }
+    }
+    return all.map(function (x) {
+      var src = x.src;
+      var q = { k: src.k, src: src, pack: x.pack };
       if (src.k === 'year') { q.y = src.y; }
       else {
         var order = shuffle([0, 1, 2, 3]);
@@ -218,12 +257,28 @@
     });
   }
 
+  /* ------------------------------------------------------------ Spielablauf */
   function startGame(n) {
     clearTimers();
+    paused = null;
     players = players.filter(function (p) { return p.connId; });
     players.forEach(function (p) { p.score = 0; p.lastGain = 0; });
     game = { qs: pickQuestions(n), i: -1 };
     nextQuestion();
+  }
+
+  function startTicker(q) {
+    var lastSec = null;
+    timers.push(setInterval(function () {
+      var left = Math.max(0, q.endAt - Date.now());
+      var bar = document.getElementById('timebar');
+      if (bar) bar.style.transform = 'scaleX(' + (left / (q.duration * 1000)) + ')';
+      var sec = Math.ceil(left / 1000);
+      var el = document.getElementById('secs');
+      if (el) el.textContent = sec;
+      if (sec <= 5 && sec > 0 && sec !== lastSec) Sound.tick();
+      lastSec = sec;
+    }, 100));
   }
 
   function nextQuestion() {
@@ -233,25 +288,14 @@
     var q = game.qs[game.i];
     q.duration = q.k === 'year' ? YEAR_TIME : Q_TIME;
     q.startedAt = Date.now();
+    q.endAt = q.startedAt + q.duration * 1000;
     players.forEach(function (p) { p.answer = null; p.answerMs = 0; p.lastGain = 0; p.lastCorrect = false; });
     phase = 'question';
     render();
     broadcast();
     Sound.question();
-
-    var endAt = q.startedAt + q.duration * 1000;
-    var lastSec = null;
-    timers.push(setInterval(function () {
-      var left = Math.max(0, endAt - Date.now());
-      var bar = document.getElementById('timebar');
-      if (bar) bar.style.transform = 'scaleX(' + (left / (q.duration * 1000)) + ')';
-      var sec = Math.ceil(left / 1000);
-      var el = document.getElementById('secs');
-      if (el) el.textContent = sec;
-      if (sec <= 5 && sec > 0 && sec !== lastSec) Sound.tick();
-      lastSec = sec;
-      if (left <= 0) endQuestion();
-    }, 100));
+    startTicker(q);
+    schedule(endQuestion, q.duration * 1000);
   }
 
   function submitAnswer(p, msg) {
@@ -273,7 +317,7 @@
     var waiting = connected().filter(function (x) { return x.answer === null; });
     if (waiting.length === 0) {
       clearTimers();
-      later(endQuestion, 800);
+      schedule(endQuestion, 800);
     }
   }
 
@@ -310,7 +354,7 @@
     render();
     broadcast();
     Sound.reveal();
-    later(showScores, REVEAL_MS);
+    schedule(showScores, REVEAL_MS);
   }
 
   function showScores() {
@@ -319,11 +363,12 @@
     phase = 'scores';
     render();
     broadcast();
-    later(nextQuestion, SCORES_MS);
+    schedule(nextQuestion, SCORES_MS);
   }
 
   function showFinal() {
     clearTimers();
+    paused = null;
     phase = 'final';
     render();
     broadcast();
@@ -333,24 +378,52 @@
 
   function backToLobby() {
     clearTimers();
+    paused = null;
     game = null;
     phase = 'lobby';
     players = players.filter(function (p) { return p.connId; });
-    players.forEach(function (p) { p.score = 0; });
+    players.forEach(function (p) { p.score = 0; p.answer = null; });
     render();
     broadcast();
   }
 
   function skip() {
+    if (paused) return;
     if (phase === 'question') endQuestion();
     else if (phase === 'reveal') showScores();
     else if (phase === 'scores') nextQuestion();
   }
 
+  /* ------------------------------------------------------------ Pause */
+  function pause() {
+    if (paused || !inGame()) return;
+    paused = { at: Date.now(), fn: pending ? pending.fn : null, left: pending ? Math.max(0, pending.at - Date.now()) : 0 };
+    clearTimers();
+    render();
+    broadcast();
+  }
+
+  function resume() {
+    if (!paused) return;
+    var p = paused;
+    paused = null;
+    var pausedFor = Date.now() - p.at;
+    if (phase === 'question') {
+      var q = game.qs[game.i];
+      q.startedAt += pausedFor;   // Pause zählt nicht als Antwortzeit
+      q.endAt += pausedFor;
+    }
+    render();
+    if (phase === 'question') startTicker(game.qs[game.i]);
+    if (p.fn) schedule(p.fn, Math.max(1500, p.left));
+    broadcast();
+  }
+
   /* ------------------------------------------------------------ Darstellung */
   function topbar(right) {
-    return '<div class="topbar"><span class="logo">Quiznight</span><span>' + (right || '') +
-      ' <button class="icon-btn" id="mute" title="Ton an/aus">🔊</button></span></div>';
+    var ctrl = inGame() ? ' <button class="icon-btn" id="pauseBtn" title="Pause (P)">⏸</button>' : '';
+    return '<div class="topbar"><span class="logo">Quiznight</span><span>' + (right || '') + ctrl +
+      ' <button class="icon-btn" id="mute" title="Ton an/aus">' + (Sound.isOn() ? '🔊' : '🔇') + '</button></span></div>';
   }
 
   function render(extra) {
@@ -371,8 +444,25 @@
     } else if (phase === 'final') {
       renderFinal();
     }
+    if (paused) renderPause();
     var m = document.getElementById('mute');
     if (m) m.onclick = function () { m.textContent = Sound.toggle() ? '🔊' : '🔇'; };
+    var pb = document.getElementById('pauseBtn');
+    if (pb) pb.onclick = pause;
+  }
+
+  function renderPause() {
+    var vip = getPlayer(vipId);
+    var ov = document.createElement('div');
+    ov.className = 'pause-ov';
+    ov.innerHTML = '<div class="big">⏸</div><h2>Pause</h2>' +
+      '<div class="pause-btns"><button class="icon-btn" id="resumeBtn">▶ Weiter</button>' +
+      '<button class="icon-btn" id="menuBtn">🏠 Zum Menü</button></div>' +
+      '<div class="hint">' + (vip ? esc(vip.name) + ' 👑 kann am Handy fortsetzen oder zum Menü zurückkehren.' : '') +
+      '<br>Tastatur: <b>P</b> = Weiter · <b>M</b> = Menü</div>';
+    app.appendChild(ov);
+    document.getElementById('resumeBtn').onclick = resume;
+    document.getElementById('menuBtn').onclick = backToLobby;
   }
 
   function renderLobby() {
@@ -392,15 +482,18 @@
         slots += '<div class="pslot empty"><div class="av">＋</div></div>';
       }
     }
+    var cats = packs.map(function (pk) {
+      return '<span class="cat' + (selectedCats.indexOf(pk.id) >= 0 ? ' on' : '') + '">' + pk.icon + ' ' + esc(pk.title) + '</span>';
+    }).join('');
     var hint = players.length
-      ? '<b>' + esc(getPlayer(vipId) ? getPlayer(vipId).name : '') + '</b> 👑 startet das Spiel am Handy.'
+      ? '<b>' + esc(getPlayer(vipId) ? getPlayer(vipId).name : '') + '</b> 👑 wählt die Kategorien und startet das Spiel am Handy.'
       : 'Scannt den QR-Code mit dem Handy, um mitzuspielen.';
     app.innerHTML = topbar('Raum ' + code) +
       '<div class="lobby">' +
       '<div class="join-box"><div class="qr">' + qr.createSvgTag({ cellSize: 6, margin: 1, scalable: true }) + '</div>' +
       '<div class="url">' + esc(url.replace(/^https?:\/\//, '')) + '</div>' +
       '<div class="code-label">Raum-Code</div><div class="code">' + code + '</div></div>' +
-      '<div><h1 class="logo">Quiznight</h1><div class="pack">🎬 ' + esc(pack.title) + '</div>' +
+      '<div><h1 class="logo">Quiznight</h1><div class="cats">' + cats + '</div>' +
       '<div class="player-grid">' + slots + '</div>' +
       '<div class="hint">' + hint + '</div></div>' +
       '</div>';
@@ -408,14 +501,14 @@
 
   function questionHtml(q) {
     var s = q.src;
-    if (q.k === 'emoji') return '<div class="emoji">' + esc(s.e) + '</div><div class="sub">Welcher Film ist das?</div>';
+    if (q.k === 'emoji') return '<div class="emoji">' + esc(s.e) + '</div><div class="sub">' + esc(s.p || 'Welcher Film ist das?') + '</div>';
     if (q.k === 'quote') return '<div class="quote">' + esc(s.q) + '</div><div class="sub">' + esc(s.p || 'Wer sagt das?') + '</div>';
-    if (q.k === 'year') return 'In welchem Jahr kam<br>„' + esc(s.film) + '“<br>in die Kinos?';
+    if (q.k === 'year') return s.film ? 'In welchem Jahr kam<br>„' + esc(s.film) + '“<br>in die Kinos?' : esc(s.q);
     return esc(s.q);
   }
 
   function kindLabel(q) {
-    return { mc: '🎬 Filmwissen', emoji: '🧩 Emoji-Rätsel', quote: '💬 Zitat', year: '📅 Schätzfrage' }[q.k];
+    return q.pack.icon + ' ' + esc(q.pack.title) + ' · ' + KIND[q.k];
   }
 
   function chipsHtml() {
@@ -430,6 +523,7 @@
 
   function renderQuestion() {
     var q = game.qs[game.i];
+    var left = Math.max(0, (paused ? q.endAt - paused.at : q.endAt - Date.now()));
     var opts = '';
     if (q.k !== 'year') {
       opts = '<div class="options">' + q.options.map(function (o, i) {
@@ -438,11 +532,11 @@
     } else {
       opts = '<div class="qtext" style="flex:0;font-size:1.4em;color:var(--muted)">📱 Jahr auf dem Handy eingeben – wer am nächsten dran ist, gewinnt!</div>';
     }
-    app.innerHTML = topbar('<span id="secs">' + q.duration + '</span> s') +
+    app.innerHTML = topbar('<span id="secs">' + Math.ceil(left / 1000) + '</span> s') +
       '<div class="qwrap">' +
       '<div class="qmeta"><span class="qbadge">' + kindLabel(q) + '</span><span>Frage ' + (game.i + 1) + ' / ' + game.qs.length + '</span></div>' +
-      '<div class="qtext in">' + questionHtml(q) + '</div>' + opts +
-      '<div class="timer"><div id="timebar"></div></div>' +
+      '<div class="qtext' + (paused ? '' : ' in') + '">' + questionHtml(q) + '</div>' + opts +
+      '<div class="timer"><div id="timebar" style="transform:scaleX(' + (left / (q.duration * 1000)) + ')"></div></div>' +
       '<div class="answered-row" id="answered">' + chipsHtml() + '</div></div>';
   }
 
@@ -452,11 +546,12 @@
     if (q.k === 'year') {
       var guesses = players.filter(function (p) { return p.answer !== null; })
         .sort(function (a, b) { return a.dist - b.dist; })
-        .map(function (p, i) {
+        .map(function (p) {
           return '<div class="guess' + (p.lastCorrect ? ' best' : '') + '">' + esc(p.avatar) + ' ' + esc(p.name) + ': ' + p.answer +
             '<small>' + (p.dist === 0 ? 'Exakt! 🎯' : (p.dist + (p.dist === 1 ? ' Jahr' : ' Jahre') + ' daneben')) + ' · +' + p.lastGain + '</small></div>';
         }).join('');
-      body = '<div class="qtext in">„' + esc(q.src.film) + '“<div class="year-big">' + q.y + '</div>' +
+      var title = q.src.film ? '„' + esc(q.src.film) + '“' : '<span style="font-size:0.7em">' + esc(q.src.q) + '</span>';
+      body = '<div class="qtext in">' + title + '<div class="year-big">' + q.y + '</div>' +
         '<div class="guesses">' + (guesses || '<div class="guess">Niemand hat geschätzt 🤷</div>') + '</div></div>';
     } else {
       var opts = q.options.map(function (o, i) {
@@ -528,11 +623,17 @@
 
   /* ------------------------------------------------------------ Tastatur / Fernbedienung */
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === ' ') {
-      if (phase === 'lobby' && connected().length) startGame(15);
+    var k = e.key;
+    if (k === 'p' || k === 'P' || k === 'Escape' || k === 'Pause' || k === 'MediaPlayPause') {
+      if (paused) resume(); else pause();
+    } else if ((k === 'm' || k === 'M') && (paused || phase === 'final')) {
+      backToLobby();
+    } else if (k === 'Enter' || k === ' ') {
+      if (paused) resume();
+      else if (phase === 'lobby' && connected().length) startGame(15);
       else if (phase === 'final') backToLobby();
       else skip();
-    } else if (e.key === 'f' || e.key === 'F') {
+    } else if (k === 'f' || k === 'F') {
       if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
     }
   });

@@ -8,11 +8,20 @@ Läuft komplett im Browser, ohne eigenen Server und ohne App-Installation.
 1. Auf dem **Fernseher** (Smart-TV-Browser, Fire TV, Laptop per HDMI oder Chromecast-Tab)
    `https://<github-name>.github.io/quiznight/tv.html` öffnen.
 2. Mit den **Handys** den QR-Code scannen (oder `…/play.html` öffnen und den Raum-Code eingeben).
-3. Wer zuerst beitritt, ist die **Spielleitung 👑** und startet die Runde (10/15/20 Fragen).
+3. Wer zuerst beitritt, ist die **Spielleitung 👑**: wählt die Kategorien und die Länge (10/15/20 Fragen) und startet die Runde.
+
+**Pause:** Jede Person kann am Handy mit ⏸ pausieren (der Countdown stoppt). In der Pause kann die Spielleitung
+**zurück zum Menü**: Die Runde endet, alle Spieler bleiben im Raum.
 
 Alle Geräte am besten im **selben WLAN**.
 
-**Am TV/Laptop:** `Enter` = Start/Weiter · `F` = Vollbild · 🔊 = Ton an/aus
+**Am TV/Laptop:** `Enter` = Start/Weiter · `P` oder `Esc` = Pause · `M` (in der Pause) = Menü · `F` = Vollbild · 🔊 = Ton an/aus
+
+## Kategorien
+
+🏰 Disney & Pixar (inkl. Disney-Songs) · 🎬 Filme · 🎵 Musik · ⭐ Stars & Sternchen · 🎭 Musicals ·
+🤓 Unnützes Wissen · ⚽ Sport · 📺 Serien & TV, zusammen rund 400 Fragen. Bei mehreren Kategorien werden
+die Fragen gleichmäßig verteilt.
 
 ## Fragetypen
 
@@ -21,11 +30,12 @@ Alle Geräte am besten im **selben WLAN**.
 | 🎬 Filmwissen | 4 Antworten | 500–1000 (je schneller, desto mehr) |
 | 🧩 Emoji-Rätsel | Welcher Film ist das? | wie oben |
 | 💬 Zitat | Wer sagt/singt das? | wie oben |
-| 📅 Schätzfrage | Kinojahr per Regler | 1000 − 100 pro Jahr daneben, +200 für den besten Tipp |
+| 📅 Schätzfrage | Jahreszahl per Regler | 1000 − 100 pro Jahr daneben, +200 für den besten Tipp |
 
 ## Eigene Fragen
 
-Alle Fragen stehen in [`js/questions.js`](js/questions.js). Beim Typ `mc`, `emoji` und `quote`
+Alle Fragen stehen in [`js/questions.js`](js/questions.js), eine neue Kategorie ist einfach ein weiterer
+Block mit `id`, `title`, `icon` und `questions`. Beim Typ `mc`, `emoji` und `quote`
 ist die **erste Antwort immer die richtige**, die Reihenfolge wird im Spiel gemischt.
 
 ## Technik

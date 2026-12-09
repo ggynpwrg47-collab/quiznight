@@ -121,7 +121,9 @@ body.tv {
   line-height: 1.1;
 }
 .lobby h1 { font-size: 3.6em; margin: 0 0 0.2em; line-height: 1; }
-.lobby .pack { color: var(--muted); font-size: 1.3em; margin-bottom: 1.2em; }
+.cats { display: flex; flex-wrap: wrap; gap: 0.4em; margin-bottom: 1.2em; }
+.cats .cat { background: var(--card); border-radius: 2em; padding: 0.2em 0.7em; opacity: 0.35; font-size: 0.95em; }
+.cats .cat.on { opacity: 1; background: var(--card-strong); }
 
 .player-grid {
   display: grid;
@@ -428,7 +430,7 @@ body.phone {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 5, 30, 0.92);
+  background: rgba(14, 8, 38, 0.97);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -467,3 +469,41 @@ body.home p { color: var(--muted); font-size: 18px; line-height: 1.5; }
 
 /* Auflösung: Platz für die hervorgehobene Antwort unten */
 .qwrap > .options:last-child { margin-bottom: 3vh; }
+
+/* Pause (TV) */
+.pause-ov {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 8, 38, 0.97);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  z-index: 5;
+}
+.pause-ov .big { font-size: 6em; line-height: 1; }
+.pause-ov h2 { font-size: 3em; margin: 0.2em 0 0.6em; }
+.pause-btns { display: flex; gap: 1em; }
+.pause-btns .icon-btn { font-size: 1.4em; padding: 0.5em 1.2em; }
+
+/* Handy: Kategorien + Pause */
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.cat-grid button {
+  padding: 12px 8px;
+  border-radius: 12px;
+  background: var(--card);
+  font-weight: 800;
+  font-size: 15px;
+  opacity: 0.5;
+  border: 2px solid transparent;
+}
+.cat-grid button.sel { opacity: 1; background: var(--card-strong); border-color: var(--gold); }
+.phone .head .pause {
+  margin-left: 8px;
+  background: var(--card-strong);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 16px;
+}
+.phone .head .sc + .pause { margin-left: 10px; }
