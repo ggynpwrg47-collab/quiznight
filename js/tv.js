@@ -1,0 +1,550 @@
+/* Quiznight – TV (Spielleitung). Hier läuft das komplette Spiel, die Handys
+ * schicken nur Eingaben und bekommen ihren aktuellen Bildschirm-Zustand. */
+(function () {
+  var MAX_PLAYERS = 8;
+  var Q_TIME = 20;        // Sekunden pro Frage
+  var YEAR_TIME = 25;     // Sekunden pro Schätzfrage
+  var REVEAL_MS = 7000;   // Auflösung anzeigen
+  var SCORES_MS = 6000;   // Zwischenstand anzeigen
+  var COLORS = ['#ff5d73', '#ffd166', '#2ec4b6', '#9d8cff', '#4cc9f0', '#f15bb5', '#9ef01a', '#ff8c42'];
+  var SHAPES = ['▲', '◆', '●', '■'];
+
+  var app = document.getElementById('app');
+  var pack = QUESTION_PACKS[0];
+
+  var code = null;
+  var net = null;
+  var players = [];          // Reihenfolge = Beitrittsreihenfolge
+  var connToPid = {};
+  var vipId = null;
+  var phase = 'connecting';  // connecting | lobby | question | reveal | scores | final | error
+  var game = null;
+  var timers = [];
+  var used = {};             // bereits gestellte Fragen (pro Sitzung)
+
+  /* ------------------------------------------------------------ Hilfen */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function getPlayer(pid) {
+    for (var i = 0; i < players.length; i++) if (players[i].id === pid) return players[i];
+    return null;
+  }
+  function connected() {
+    return players.filter(function (p) { return p.connId; });
+  }
+  function clearTimers() {
+    timers.forEach(function (t) { clearTimeout(t); clearInterval(t); });
+    timers = [];
+  }
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function ranked() {
+    return players.slice().sort(function (a, b) { return b.score - a.score; });
+  }
+  function rankOf(p) {
+    var r = ranked();
+    for (var i = 0; i < r.length; i++) if (r[i].score === p.score) return i + 1;
+    return r.length;
+  }
+
+  function joinUrl() {
+    var base = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, '');
+    return base + 'play.html?room=' + code + (Net.isLocal() ? '&local' : '');
+  }
+
+  /* ------------------------------------------------------------ Raum */
+  function openRoom() {
+    phase = 'connecting';
+    render();
+    code = Net.makeCode();
+    net = Net.host(code, {
+      onOpen: function () {
+        if (phase === 'connecting') { phase = 'lobby'; render(); }
+      },
+      onError: function (err) {
+        var type = err && err.type;
+        if (type === 'unavailable-id') {          // Code zufällig vergeben → neuen nehmen
+          net.close();
+          openRoom();
+        } else if (phase === 'connecting') {
+          phase = 'error';
+          render(type);
+        } else {
+          toast('Verbindungsproblem (' + (type || 'unbekannt') + ')');
+        }
+      },
+      onConnect: function () {},
+      onData: handleMessage,
+      onClose: function (cid) {
+        var pid = connToPid[cid];
+        delete connToPid[cid];
+        var p = pid && getPlayer(pid);
+        if (!p || p.connId !== cid) return;
+        p.connId = null;
+        if (phase === 'lobby') players = players.filter(function (x) { return x !== p; });
+        pickVip();
+        broadcast();
+        render();
+      }
+    });
+  }
+
+  function pickVip() {
+    var v = getPlayer(vipId);
+    if (v && v.connId) return;
+    var c = connected();
+    vipId = c.length ? c[0].id : null;
+  }
+
+  /* ------------------------------------------------------------ Nachrichten */
+  function handleMessage(cid, msg) {
+    if (!msg || typeof msg !== 'object') return;
+
+    if (msg.t === 'join') {
+      var pid = String(msg.pid || '').slice(0, 40);
+      var name = String(msg.name || '').trim().slice(0, 14) || 'Spieler';
+      var avatar = String(msg.avatar || '🙂').slice(0, 8);
+      if (!pid) return;
+      var p = getPlayer(pid);
+      if (!p) {
+        if (players.length >= MAX_PLAYERS) {
+          net.send(cid, { t: 'full' });
+          return;
+        }
+        p = { id: pid, score: 0, answer: null, color: COLORS[players.length % COLORS.length], fresh: true };
+        players.push(p);
+        Sound.join();
+      }
+      if (p.connId && p.connId !== cid) delete connToPid[p.connId];
+      p.name = name;
+      p.avatar = avatar;
+      p.connId = cid;
+      connToPid[cid] = pid;
+      pickVip();
+      broadcast();
+      render();
+      return;
+    }
+
+    var player = getPlayer(connToPid[cid]);
+    if (!player) return;
+    var isVip = player.id === vipId;
+
+    if (msg.t === 'start' && isVip && phase === 'lobby') {
+      var n = [10, 15, 20].indexOf(msg.count) >= 0 ? msg.count : 15;
+      startGame(n);
+    } else if (msg.t === 'answer' && phase === 'question') {
+      submitAnswer(player, msg);
+    } else if (msg.t === 'next' && isVip) {
+      skip();
+    } else if (msg.t === 'again' && isVip && phase === 'final') {
+      backToLobby();
+    }
+  }
+
+  function sendState(p) {
+    if (!p.connId) return;
+    var s = {
+      t: 'state',
+      phase: phase,
+      code: code,
+      vip: p.id === vipId,
+      players: connected().length,
+      me: { name: p.name, avatar: p.avatar, color: p.color, score: p.score }
+    };
+    if (game) {
+      var q = game.qs[game.i];
+      s.num = game.i + 1;
+      s.total = game.qs.length;
+      if (phase === 'question' && q) {
+        s.q = { kind: q.k === 'year' ? 'year' : 'mc', answered: p.answer !== null, startedAt: q.startedAt };
+        if (q.k === 'year') { s.q.min = 1930; s.q.max = new Date().getFullYear(); }
+        else s.q.options = q.options;
+      }
+      if (phase === 'reveal' && q) {
+        s.res = { correct: !!p.lastCorrect, gain: p.lastGain || 0, solution: q.k === 'year' ? String(q.y) : q.options[q.correct], answered: p.answer !== null };
+      }
+      if (phase === 'scores' || phase === 'final' || phase === 'reveal') s.rank = rankOf(p);
+    }
+    net.send(p.connId, s);
+  }
+
+  function broadcast() { players.forEach(sendState); }
+
+  /* ------------------------------------------------------------ Spielablauf */
+  function pickQuestions(n) {
+    var byKind = { mc: [], emoji: [], quote: [], year: [] };
+    pack.questions.forEach(function (q, i) { byKind[q.k].push(i); });
+    var want = {
+      year: Math.round(n * 0.15),
+      emoji: Math.round(n * 0.2),
+      quote: Math.round(n * 0.1)
+    };
+    want.mc = n - want.year - want.emoji - want.quote;
+
+    var picked = [];
+    Object.keys(want).forEach(function (k) {
+      // Unbenutzte Fragen zuerst, damit sich in einer Sitzung möglichst nichts wiederholt
+      var fresh = shuffle(byKind[k].filter(function (i) { return !used[i]; }));
+      var old = shuffle(byKind[k].filter(function (i) { return used[i]; }));
+      picked = picked.concat(fresh.concat(old).slice(0, want[k]));
+    });
+    picked = shuffle(picked);
+    // Nicht direkt mit einer Schätzfrage beginnen
+    if (picked.length > 1 && pack.questions[picked[0]].k === 'year') {
+      var t = picked[0]; picked[0] = picked[1]; picked[1] = t;
+    }
+    return picked.map(function (i) {
+      used[i] = true;
+      var src = pack.questions[i];
+      var q = { k: src.k, src: src };
+      if (src.k === 'year') { q.y = src.y; }
+      else {
+        var order = shuffle([0, 1, 2, 3]);
+        q.options = order.map(function (j) { return src.a[j]; });
+        q.correct = order.indexOf(0);
+      }
+      return q;
+    });
+  }
+
+  function startGame(n) {
+    clearTimers();
+    players = players.filter(function (p) { return p.connId; });
+    players.forEach(function (p) { p.score = 0; p.lastGain = 0; });
+    game = { qs: pickQuestions(n), i: -1 };
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    clearTimers();
+    game.i++;
+    if (game.i >= game.qs.length) return showFinal();
+    var q = game.qs[game.i];
+    q.duration = q.k === 'year' ? YEAR_TIME : Q_TIME;
+    q.startedAt = Date.now();
+    players.forEach(function (p) { p.answer = null; p.answerMs = 0; p.lastGain = 0; p.lastCorrect = false; });
+    phase = 'question';
+    render();
+    broadcast();
+    Sound.question();
+
+    var endAt = q.startedAt + q.duration * 1000;
+    var lastSec = null;
+    timers.push(setInterval(function () {
+      var left = Math.max(0, endAt - Date.now());
+      var bar = document.getElementById('timebar');
+      if (bar) bar.style.transform = 'scaleX(' + (left / (q.duration * 1000)) + ')';
+      var sec = Math.ceil(left / 1000);
+      var el = document.getElementById('secs');
+      if (el) el.textContent = sec;
+      if (sec <= 5 && sec > 0 && sec !== lastSec) Sound.tick();
+      lastSec = sec;
+      if (left <= 0) endQuestion();
+    }, 100));
+  }
+
+  function submitAnswer(p, msg) {
+    if (p.answer !== null) return;
+    var q = game.qs[game.i];
+    if (q.k === 'year') {
+      var v = parseInt(msg.value, 10);
+      if (isNaN(v)) return;
+      p.answer = v;
+    } else {
+      var c = parseInt(msg.choice, 10);
+      if (!(c >= 0 && c <= 3)) return;
+      p.answer = c;
+    }
+    p.answerMs = Date.now() - q.startedAt;
+    Sound.answer();
+    sendState(p);
+    renderAnsweredRow();
+    var waiting = connected().filter(function (x) { return x.answer === null; });
+    if (waiting.length === 0) {
+      clearTimers();
+      later(endQuestion, 800);
+    }
+  }
+
+  function endQuestion() {
+    if (phase !== 'question') return;
+    clearTimers();
+    var q = game.qs[game.i];
+    var durMs = q.duration * 1000;
+    if (q.k === 'year') {
+      players.forEach(function (p) {
+        if (p.answer === null) return;
+        var d = Math.abs(p.answer - q.y);
+        p.lastGain = Math.max(0, 1000 - d * 100);
+        p.lastCorrect = d === 0;
+        p.dist = d;
+      });
+      // Bonus für den/die Beste(n), falls niemand exakt lag
+      var best = players.filter(function (p) { return p.answer !== null; })
+        .sort(function (a, b) { return a.dist - b.dist; });
+      if (best.length > 1 && best[0].dist > 0) {
+        best.filter(function (p) { return p.dist === best[0].dist; })
+          .forEach(function (p) { p.lastGain += 200; p.lastCorrect = true; });
+      }
+    } else {
+      players.forEach(function (p) {
+        if (p.answer === q.correct) {
+          p.lastCorrect = true;
+          p.lastGain = Math.round(500 + 500 * Math.max(0, 1 - p.answerMs / durMs));
+        }
+      });
+    }
+    players.forEach(function (p) { p.score += p.lastGain || 0; });
+    phase = 'reveal';
+    render();
+    broadcast();
+    Sound.reveal();
+    later(showScores, REVEAL_MS);
+  }
+
+  function showScores() {
+    clearTimers();
+    if (game.i >= game.qs.length - 1) return showFinal();
+    phase = 'scores';
+    render();
+    broadcast();
+    later(nextQuestion, SCORES_MS);
+  }
+
+  function showFinal() {
+    clearTimers();
+    phase = 'final';
+    render();
+    broadcast();
+    Sound.fanfare();
+    confetti();
+  }
+
+  function backToLobby() {
+    clearTimers();
+    game = null;
+    phase = 'lobby';
+    players = players.filter(function (p) { return p.connId; });
+    players.forEach(function (p) { p.score = 0; });
+    render();
+    broadcast();
+  }
+
+  function skip() {
+    if (phase === 'question') endQuestion();
+    else if (phase === 'reveal') showScores();
+    else if (phase === 'scores') nextQuestion();
+  }
+
+  /* ------------------------------------------------------------ Darstellung */
+  function topbar(right) {
+    return '<div class="topbar"><span class="logo">Quiznight</span><span>' + (right || '') +
+      ' <button class="icon-btn" id="mute" title="Ton an/aus">🔊</button></span></div>';
+  }
+
+  function render(extra) {
+    if (phase === 'connecting') {
+      app.innerHTML = topbar() + '<div class="qtext">Raum wird geöffnet …</div>';
+    } else if (phase === 'error') {
+      app.innerHTML = topbar() + '<div class="qtext">Keine Verbindung zum Vermittlungsdienst 😕' +
+        '<div class="sub">Ist der Fernseher mit dem Internet verbunden? (' + esc(extra || '') + ')</div>' +
+        '<div class="sub"><button class="icon-btn" onclick="location.reload()">Nochmal versuchen</button></div></div>';
+    } else if (phase === 'lobby') {
+      renderLobby();
+    } else if (phase === 'question') {
+      renderQuestion();
+    } else if (phase === 'reveal') {
+      renderReveal();
+    } else if (phase === 'scores') {
+      renderScores();
+    } else if (phase === 'final') {
+      renderFinal();
+    }
+    var m = document.getElementById('mute');
+    if (m) m.onclick = function () { m.textContent = Sound.toggle() ? '🔊' : '🔇'; };
+  }
+
+  function renderLobby() {
+    var url = joinUrl();
+    var qr = qrcode(0, 'M');
+    qr.addData(url);
+    qr.make();
+    var slots = '';
+    for (var i = 0; i < MAX_PLAYERS; i++) {
+      var p = players[i];
+      if (p) {
+        slots += '<div class="pslot' + (p.fresh ? ' pop' : '') + '" style="border-color:' + p.color + '">' +
+          '<div class="av">' + esc(p.avatar) + '</div><div class="nm">' + esc(p.name) + '</div>' +
+          (p.id === vipId ? '<div class="crown">👑 Spielleitung</div>' : '') + '</div>';
+        p.fresh = false;
+      } else {
+        slots += '<div class="pslot empty"><div class="av">＋</div></div>';
+      }
+    }
+    var hint = players.length
+      ? '<b>' + esc(getPlayer(vipId) ? getPlayer(vipId).name : '') + '</b> 👑 startet das Spiel am Handy.'
+      : 'Scannt den QR-Code mit dem Handy, um mitzuspielen.';
+    app.innerHTML = topbar('Raum ' + code) +
+      '<div class="lobby">' +
+      '<div class="join-box"><div class="qr">' + qr.createSvgTag({ cellSize: 6, margin: 1, scalable: true }) + '</div>' +
+      '<div class="url">' + esc(url.replace(/^https?:\/\//, '')) + '</div>' +
+      '<div class="code-label">Raum-Code</div><div class="code">' + code + '</div></div>' +
+      '<div><h1 class="logo">Quiznight</h1><div class="pack">🎬 ' + esc(pack.title) + '</div>' +
+      '<div class="player-grid">' + slots + '</div>' +
+      '<div class="hint">' + hint + '</div></div>' +
+      '</div>';
+  }
+
+  function questionHtml(q) {
+    var s = q.src;
+    if (q.k === 'emoji') return '<div class="emoji">' + esc(s.e) + '</div><div class="sub">Welcher Film ist das?</div>';
+    if (q.k === 'quote') return '<div class="quote">' + esc(s.q) + '</div><div class="sub">' + esc(s.p || 'Wer sagt das?') + '</div>';
+    if (q.k === 'year') return 'In welchem Jahr kam<br>„' + esc(s.film) + '“<br>in die Kinos?';
+    return esc(s.q);
+  }
+
+  function kindLabel(q) {
+    return { mc: '🎬 Filmwissen', emoji: '🧩 Emoji-Rätsel', quote: '💬 Zitat', year: '📅 Schätzfrage' }[q.k];
+  }
+
+  function chipsHtml() {
+    return connected().map(function (p) {
+      return '<span class="chip' + (p.answer !== null ? ' done' : '') + '">' + esc(p.avatar) + ' ' + esc(p.name) + '</span>';
+    }).join('');
+  }
+  function renderAnsweredRow() {
+    var el = document.getElementById('answered');
+    if (el) el.innerHTML = chipsHtml();
+  }
+
+  function renderQuestion() {
+    var q = game.qs[game.i];
+    var opts = '';
+    if (q.k !== 'year') {
+      opts = '<div class="options">' + q.options.map(function (o, i) {
+        return '<div class="opt o' + i + '"><span class="shape">' + SHAPES[i] + '</span>' + esc(o) + '</div>';
+      }).join('') + '</div>';
+    } else {
+      opts = '<div class="qtext" style="flex:0;font-size:1.4em;color:var(--muted)">📱 Jahr auf dem Handy eingeben – wer am nächsten dran ist, gewinnt!</div>';
+    }
+    app.innerHTML = topbar('<span id="secs">' + q.duration + '</span> s') +
+      '<div class="qwrap">' +
+      '<div class="qmeta"><span class="qbadge">' + kindLabel(q) + '</span><span>Frage ' + (game.i + 1) + ' / ' + game.qs.length + '</span></div>' +
+      '<div class="qtext in">' + questionHtml(q) + '</div>' + opts +
+      '<div class="timer"><div id="timebar"></div></div>' +
+      '<div class="answered-row" id="answered">' + chipsHtml() + '</div></div>';
+  }
+
+  function renderReveal() {
+    var q = game.qs[game.i];
+    var body;
+    if (q.k === 'year') {
+      var guesses = players.filter(function (p) { return p.answer !== null; })
+        .sort(function (a, b) { return a.dist - b.dist; })
+        .map(function (p, i) {
+          return '<div class="guess' + (p.lastCorrect ? ' best' : '') + '">' + esc(p.avatar) + ' ' + esc(p.name) + ': ' + p.answer +
+            '<small>' + (p.dist === 0 ? 'Exakt! 🎯' : (p.dist + (p.dist === 1 ? ' Jahr' : ' Jahre') + ' daneben')) + ' · +' + p.lastGain + '</small></div>';
+        }).join('');
+      body = '<div class="qtext in">„' + esc(q.src.film) + '“<div class="year-big">' + q.y + '</div>' +
+        '<div class="guesses">' + (guesses || '<div class="guess">Niemand hat geschätzt 🤷</div>') + '</div></div>';
+    } else {
+      var opts = q.options.map(function (o, i) {
+        var who = players.filter(function (p) { return p.answer === i; }).map(function (p) { return esc(p.avatar); }).join('');
+        return '<div class="opt o' + i + (i === q.correct ? ' right' : ' dim') + '"><span class="shape">' +
+          (i === q.correct ? '✔' : SHAPES[i]) + '</span>' + esc(o) + '<span class="who">' + who + '</span></div>';
+      }).join('');
+      var right = players.filter(function (p) { return p.lastCorrect; }).length;
+      var sub = right === 0 ? 'Niemand wusste es! 😱' : (right === players.length && players.length > 1 ? 'Alle richtig! 🎉' : right + ' von ' + players.length + ' richtig');
+      body = '<div class="qtext">' + questionHtml(q) + '<div class="sub">' + sub + '</div></div><div class="options">' + opts + '</div>';
+    }
+    app.innerHTML = topbar('Frage ' + (game.i + 1) + ' / ' + game.qs.length) + '<div class="qwrap">' + body + '</div>';
+  }
+
+  function renderScores() {
+    var rows = ranked().map(function (p, i) {
+      return '<div class="row" style="animation-delay:' + (i * 0.08) + 's;border-left:0.3em solid ' + p.color + '">' +
+        '<span class="pos">' + rankOf(p) + '.</span><span class="av">' + esc(p.avatar) + '</span>' +
+        '<span>' + esc(p.name) + '</span><span class="gain">' + (p.lastGain ? '+' + p.lastGain : '') + '</span>' +
+        '<span class="pts">' + p.score + '</span></div>';
+    }).join('');
+    app.innerHTML = topbar('Frage ' + (game.i + 1) + ' / ' + game.qs.length) +
+      '<div class="board"><h2>Zwischenstand</h2>' + rows + '</div>';
+  }
+
+  function renderFinal() {
+    var r = ranked();
+    var order = [1, 0, 2]; // 2. – 1. – 3. nebeneinander
+    var steps = order.map(function (idx) {
+      var p = r[idx];
+      if (!p) return '<div class="step"></div>';
+      var place = rankOf(p);
+      return '<div class="step p' + (idx + 1) + '"><div class="av" style="animation-delay:' + (0.4 + (2 - idx) * 0.4) + 's">' + esc(p.avatar) + '</div>' +
+        '<div class="nm">' + esc(p.name) + '</div><div class="pts">' + p.score + ' Punkte</div>' +
+        '<div class="block">' + place + '</div></div>';
+    }).join('');
+    var rest = r.slice(3).map(function (p) { return rankOf(p) + '. ' + esc(p.avatar) + ' ' + esc(p.name) + ' (' + p.score + ')'; }).join(' · ');
+    var vip = getPlayer(vipId);
+    app.innerHTML = topbar('Ende') +
+      '<div class="board" style="flex:0;padding-top:2vh"><h2>🏆 ' + esc(r[0] ? r[0].name : '') + ' gewinnt!</h2></div>' +
+      '<div class="podium">' + steps + '</div>' +
+      '<div class="rest">' + rest + '</div>' +
+      '<div class="hint" style="text-align:center">' + (vip ? esc(vip.name) + ' 👑 kann am Handy eine neue Runde starten.' : '') + '</div>';
+  }
+
+  function confetti() {
+    var box = document.createElement('div');
+    box.className = 'confetti';
+    var cols = ['#ffd166', '#ff8fab', '#9d8cff', '#4cc9f0', '#2ecc71', '#ff5d73'];
+    for (var i = 0; i < 120; i++) {
+      var c = document.createElement('i');
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = cols[i % cols.length];
+      c.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+      c.style.animationDelay = (Math.random() * 2) + 's';
+      box.appendChild(c);
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 8000);
+  }
+
+  function toast(text) {
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = text;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 4000);
+  }
+
+  /* ------------------------------------------------------------ Tastatur / Fernbedienung */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (phase === 'lobby' && connected().length) startGame(15);
+      else if (phase === 'final') backToLobby();
+      else skip();
+    } else if (e.key === 'f' || e.key === 'F') {
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    }
+  });
+
+  // Bildschirm nicht abschalten lassen
+  function keepAwake() {
+    if (navigator.wakeLock && document.visibilityState === 'visible') {
+      navigator.wakeLock.request('screen').catch(function () {});
+    }
+  }
+  document.addEventListener('visibilitychange', keepAwake);
+  keepAwake();
+
+  openRoom();
+})();

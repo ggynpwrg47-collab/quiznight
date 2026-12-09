@@ -1,0 +1,264 @@
+/* Quiznight – Handy als Controller. Zeigt an, was der TV gerade schickt. */
+(function () {
+  var AVATARS = ['🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐸', '🐙', '🦄', '🐧', '🦉', '🐢', '🦖', '🐝', '🦩', '🐳', '🐹', '🤖'];
+  var SHAPES = ['▲', '◆', '●', '■'];
+
+  var app = document.getElementById('app');
+  var overlay = document.getElementById('overlay');
+  var params = new URLSearchParams(location.search);
+
+  // Im Testmodus (?local) hat jeder Tab seinen eigenen Speicher = eigener Spieler
+  var storage = Net.isLocal() ? window.sessionStorage : window.localStorage;
+  var store = {
+    get: function (k) { try { return storage.getItem('qn-' + k); } catch (e) { return null; } },
+    set: function (k, v) { try { storage.setItem('qn-' + k, v); } catch (e) {} }
+  };
+  var pid = store.get('pid');
+  if (!pid) { pid = 'p' + Math.random().toString(36).slice(2, 12); store.set('pid', pid); }
+
+  var me = {
+    name: store.get('name') || '',
+    avatar: store.get('avatar') || AVATARS[Math.floor(Math.random() * AVATARS.length)],
+    code: (params.get('room') || store.get('room') || '').toUpperCase()
+  };
+  var link = null;
+  var state = null;
+  var joined = false;
+  var gameLength = 15;
+  var connectAttempt = 0;
+  var yearDraft = {};   // Schätzwert pro Frage
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function buzz(ms) { if (navigator.vibrate) navigator.vibrate(ms); }
+  function send(msg) { if (link) link.send(msg); }
+
+  /* ------------------------------------------------------------ Beitreten */
+  function renderJoin(error) {
+    joined = false;
+    app.innerHTML =
+      '<div class="center" style="justify-content:flex-start;padding-top:4vh">' +
+      '<h1 class="logo">Quiznight</h1>' +
+      '<div class="muted">Gib den Code vom Fernseher ein</div>' +
+      '<div class="field"><label>Raum-Code</label><input id="code" class="code-in" maxlength="4" autocomplete="off" autocapitalize="characters" value="' + esc(me.code) + '"></div>' +
+      '<div class="field"><label>Dein Name</label><input id="name" maxlength="14" autocomplete="nickname" value="' + esc(me.name) + '" placeholder="z. B. Simba"></div>' +
+      '<div class="field"><label>Dein Avatar</label><div class="avatars">' +
+      AVATARS.map(function (a) { return '<button data-a="' + a + '"' + (a === me.avatar ? ' class="sel"' : '') + '>' + a + '</button>'; }).join('') +
+      '</div></div>' +
+      '<div class="error" id="err">' + esc(error || '') + '</div>' +
+      '<button class="btn" id="go">Los geht\'s!</button>' +
+      '</div>';
+
+    var av = app.querySelectorAll('.avatars button');
+    for (var i = 0; i < av.length; i++) {
+      av[i].onclick = function () {
+        me.avatar = this.getAttribute('data-a');
+        for (var j = 0; j < av.length; j++) av[j].classList.toggle('sel', av[j] === this);
+      };
+    }
+    document.getElementById('go').onclick = function () {
+      me.code = document.getElementById('code').value.trim().toUpperCase();
+      me.name = document.getElementById('name').value.trim();
+      if (!/^[A-Z]{4}$/.test(me.code)) return showErr('Der Code hat 4 Buchstaben.');
+      if (!me.name) return showErr('Bitte gib einen Namen ein.');
+      store.set('name', me.name);
+      store.set('avatar', me.avatar);
+      store.set('room', me.code);
+      connect();
+    };
+  }
+  function showErr(t) { document.getElementById('err').textContent = t; }
+
+  function connect() {
+    if (link) link.close();
+    showOverlay('<div class="big-emoji">📡</div><h2>Verbinde mit Raum ' + esc(me.code) + ' …</h2>');
+    var opened = false;
+    var attempt = ++connectAttempt;
+    state = null;
+    link = Net.join(me.code, {
+      onOpen: function () {
+        opened = true;
+        send({ t: 'join', pid: pid, name: me.name, avatar: me.avatar });
+        // Antwortet der TV nicht (z. B. falscher Code im Testmodus), Hinweis zeigen
+        setTimeout(function () {
+          if (attempt === connectAttempt && !state && link) { link.close(); link = null; hideOverlay(); renderJoin('Raum nicht gefunden. Code richtig?'); }
+        }, 6000);
+      },
+      onData: onState,
+      onClose: function (reason) {
+        link = null;
+        if (reason === 'not-found') { hideOverlay(); renderJoin('Raum ' + me.code + ' nicht gefunden. Läuft das Quiz auf dem TV?'); return; }
+        if (!opened && !joined) { hideOverlay(); renderJoin('Verbindung fehlgeschlagen. Seid ihr im selben WLAN?'); return; }
+        showOverlay('<div class="big-emoji">🔌</div><h2>Verbindung getrennt</h2>' +
+          '<button class="btn" id="re">Neu verbinden</button>' +
+          '<button class="btn ghost" id="leave">Anderer Raum</button>');
+        document.getElementById('re').onclick = connect;
+        document.getElementById('leave').onclick = function () { hideOverlay(); renderJoin(); };
+      }
+    });
+  }
+
+  // Handy war gesperrt → beim Zurückkommen automatisch wieder verbinden
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && joined && !link) connect();
+  });
+
+  function showOverlay(html) { overlay.innerHTML = html; overlay.classList.remove('hidden'); }
+  function hideOverlay() { overlay.classList.add('hidden'); }
+
+  /* ------------------------------------------------------------ Zustand vom TV */
+  function onState(msg) {
+    if (msg.t === 'full') {
+      if (link) link.close();
+      link = null;
+      hideOverlay();
+      renderJoin('Der Raum ist voll (max. 8 Spieler).');
+      return;
+    }
+    if (msg.t !== 'state') return;
+    var prev = state;
+    state = msg;
+    joined = true;
+    hideOverlay();
+    if (prev && prev.phase !== msg.phase && msg.phase === 'question') buzz(40);
+    if (prev && prev.phase !== msg.phase && msg.phase === 'reveal' && msg.res && msg.res.correct) buzz([60, 60, 60]);
+    render();
+  }
+
+  function head() {
+    var m = state.me;
+    return '<div class="head"><span class="av">' + esc(m.avatar) + '</span><span>' + esc(m.name) + '</span>' +
+      (state.vip ? '<span title="Spielleitung">👑</span>' : '') +
+      '<span class="sc">' + m.score + ' Pkt.</span></div>';
+  }
+
+  function vipNext(label) {
+    return state.vip ? '<button class="btn ghost" id="next" style="margin-top:12px">' + (label || 'Weiter ⏭') + '</button>' : '';
+  }
+  function bindNext() {
+    var n = document.getElementById('next');
+    if (n) n.onclick = function () { send({ t: 'next' }); };
+  }
+
+  function render() {
+    var s = state;
+    if (s.phase === 'lobby') {
+      var ctrl = s.vip
+        ? '<div class="muted">Du bist die Spielleitung 👑<br>Wie lang soll die Runde sein?</div>' +
+          '<div class="seg">' + [10, 15, 20].map(function (n) {
+            return '<button data-n="' + n + '"' + (n === gameLength ? ' class="sel"' : '') + '>' + n + ' Fragen</button>';
+          }).join('') + '</div>' +
+          '<button class="btn" id="start">Spiel starten (' + s.players + (s.players === 1 ? ' Spieler' : ' Spieler') + ')</button>'
+        : '<div class="muted">Warte, bis die Spielleitung startet …</div>';
+      app.innerHTML = head() + '<div class="center"><div class="big-emoji">' + esc(s.me.avatar) + '</div>' +
+        '<h1>Du bist dabei!</h1><div class="muted">Schau auf den Fernseher 📺</div>' + ctrl + '</div>';
+      var seg = app.querySelectorAll('.seg button');
+      for (var i = 0; i < seg.length; i++) {
+        seg[i].onclick = function () { gameLength = +this.getAttribute('data-n'); render(); };
+      }
+      var st = document.getElementById('start');
+      if (st) st.onclick = function () { send({ t: 'start', count: gameLength }); };
+      return;
+    }
+
+    if (s.phase === 'question' && s.q) {
+      if (s.q.answered) {
+        app.innerHTML = head() + '<div class="center"><div class="big-emoji">✅</div><h1>Antwort gesendet!</h1>' +
+          '<div class="muted">Mal sehen, ob\'s stimmt …</div>' + vipNext('Auflösen ⏭') + '</div>';
+        bindNext();
+        return;
+      }
+      if (s.q.kind === 'year') return renderYear();
+      app.innerHTML = head() + '<div class="muted" style="text-align:center;margin-bottom:10px">Frage ' + s.num + ' / ' + s.total + '</div>' +
+        '<div class="answers">' + s.q.options.map(function (o, i) {
+          return '<button class="a' + i + '" data-i="' + i + '"><span class="shape">' + SHAPES[i] + '</span><span>' + esc(o) + '</span></button>';
+        }).join('') + '</div>';
+      var bs = app.querySelectorAll('.answers button');
+      for (var k = 0; k < bs.length; k++) {
+        bs[k].onclick = function () {
+          buzz(30);
+          send({ t: 'answer', choice: +this.getAttribute('data-i') });
+          state.q.answered = true;   // sofort Rückmeldung, TV bestätigt gleich
+          render();
+        };
+      }
+      return;
+    }
+
+    if (s.phase === 'reveal' && s.res) {
+      var r = s.res;
+      var icon, title;
+      if (!r.answered) { icon = '⏰'; title = '<h1 class="result-bad">Zu langsam!</h1>'; }
+      else if (r.correct) { icon = '🎉'; title = '<h1 class="result-ok">Richtig!</h1>'; }
+      else if (r.gain > 0) { icon = '👍'; title = '<h1>Knapp daneben!</h1>'; }
+      else { icon = '😬'; title = '<h1 class="result-bad">Leider falsch</h1>'; }
+      app.innerHTML = head() + '<div class="center"><div class="big-emoji">' + icon + '</div>' + title +
+        '<div class="pts-gain">+' + r.gain + '</div>' +
+        '<div class="muted">Richtig: <b>' + esc(r.solution) + '</b></div>' +
+        '<div class="muted">Du bist auf Platz ' + s.rank + '</div>' + vipNext() + '</div>';
+      bindNext();
+      return;
+    }
+
+    if (s.phase === 'scores') {
+      app.innerHTML = head() + '<div class="center"><div class="big-emoji">📊</div><h1>Platz ' + s.rank + '</h1>' +
+        '<div class="muted">' + s.me.score + ' Punkte · Frage ' + s.num + ' von ' + s.total + ' geschafft</div>' + vipNext() + '</div>';
+      bindNext();
+      return;
+    }
+
+    if (s.phase === 'final') {
+      var medal = ['🥇', '🥈', '🥉'][s.rank - 1] || '🎈';
+      app.innerHTML = head() + '<div class="center"><div class="big-emoji">' + medal + '</div><h1>Platz ' + s.rank + '</h1>' +
+        '<div class="pts-gain">' + s.me.score + ' Punkte</div>' +
+        (s.vip ? '<button class="btn" id="again">Neue Runde 🔄</button>' : '<div class="muted">Die Spielleitung kann eine neue Runde starten.</div>') +
+        '</div>';
+      var ag = document.getElementById('again');
+      if (ag) ag.onclick = function () { send({ t: 'again' }); };
+      return;
+    }
+
+    app.innerHTML = head() + '<div class="center"><div class="big-emoji">📺</div><h1>Schau auf den Fernseher</h1></div>';
+  }
+
+  function renderYear() {
+    var s = state;
+    var key = s.num;
+    if (yearDraft[key] === undefined) yearDraft[key] = 1990;
+    var val = yearDraft[key];
+    app.innerHTML = head() +
+      '<div class="center year-pick">' +
+      '<div class="muted">Frage ' + s.num + ' / ' + s.total + ' · In welchem Jahr?</div>' +
+      '<div class="val" id="yv">' + val + '</div>' +
+      '<input type="range" id="yr" min="' + s.q.min + '" max="' + s.q.max + '" value="' + val + '">' +
+      '<div class="steps"><button data-d="-10">−10</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="10">+10</button></div>' +
+      '<button class="btn" id="send">Tipp abgeben</button></div>';
+    var yv = document.getElementById('yv');
+    var yr = document.getElementById('yr');
+    function set(v) {
+      v = Math.max(s.q.min, Math.min(s.q.max, v));
+      yearDraft[key] = v;
+      yv.textContent = v;
+      yr.value = v;
+    }
+    yr.oninput = function () { set(+yr.value); };
+    var st = app.querySelectorAll('.steps button');
+    for (var i = 0; i < st.length; i++) {
+      st[i].onclick = function () { buzz(10); set(yearDraft[key] + (+this.getAttribute('data-d'))); };
+    }
+    document.getElementById('send').onclick = function () {
+      buzz(30);
+      send({ t: 'answer', value: yearDraft[key] });
+      state.q.answered = true;
+      render();
+    };
+  }
+
+  /* ------------------------------------------------------------ Start */
+  renderJoin();
+  // Kommt man über den QR-Code und kennt seinen Namen schon: direkt verbinden
+  if (params.get('room') && me.name) connect();
+})();
