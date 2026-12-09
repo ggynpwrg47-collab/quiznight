@@ -5,16 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quiznight – TV</title>
 <meta name="theme-color" content="#1a1240">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body class="tv">
 <div class="stars"></div>
 <div id="app"></div>
-<script src="vendor/peerjs.min.js"></script>
-<script src="vendor/qrcode.js"></script>
-<script src="js/net.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/questions.js"></script>
-<script src="js/tv.js"></script>
+<script>
+  window.__qnErrors = [];
+  window.onerror = function (msg, src) {
+    window.__qnErrors.push(String(msg).slice(0, 120) + (src ? ' (' + String(src).split('/').pop() + ')' : ''));
+  };
+</script>
+<script src="vendor/peerjs.min.js?v=4"></script>
+<script src="vendor/qrcode.js?v=4"></script>
+<script src="js/net.js?v=4"></script>
+<script src="js/sound.js?v=4"></script>
+<script src="js/questions.js?v=4"></script>
+<script src="js/tv.js?v=4"></script>
 </body>
 </html>

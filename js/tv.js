@@ -79,9 +79,16 @@
   }
 
   /* ------------------------------------------------------------ Raum */
+  var CONNECT_TIMEOUT_MS = 15000;
+
   function openRoom() {
     phase = 'connecting';
     render();
+    if (!Net.isLocal()) {
+      if (typeof Peer === 'undefined') return fail('lib');
+      if (!window.RTCPeerConnection && !window.webkitRTCPeerConnection) return fail('webrtc');
+    }
+    setTimeout(function () { if (phase === 'connecting') fail('timeout'); }, CONNECT_TIMEOUT_MS);
     code = Net.makeCode();
     net = Net.host(code, {
       onOpen: function () {
@@ -93,8 +100,7 @@
           net.close();
           openRoom();
         } else if (phase === 'connecting') {
-          phase = 'error';
-          render(type);
+          fail(type === 'browser-incompatible' ? 'webrtc' : (type === 'init' ? 'lib' : 'server'), type + (err && err.message ? ': ' + err.message : ''));
         } else {
           toast('Verbindungsproblem (' + (type || 'unbekannt') + ')');
         }
@@ -113,6 +119,18 @@
         render();
       }
     });
+  }
+
+  function fail(reason, detail) {
+    if (net) { try { net.close(); } catch (e) {} net = null; }
+    phase = 'error';
+    render({ reason: reason, detail: detail });
+  }
+
+  function browserInfo() {
+    var m = navigator.userAgent.match(/(Chrome|Chromium|Firefox|Version)\/(\d+)/);
+    var tv = /Tizen/.test(navigator.userAgent) ? 'Samsung Tizen' : /Web0S|webOS/.test(navigator.userAgent) ? 'LG webOS' : /AFT|Silk/.test(navigator.userAgent) ? 'Fire TV' : '';
+    return (tv ? tv + ', ' : '') + (m ? m[1] + ' ' + m[2] : 'unbekannter Browser');
   }
 
   function pickVip() {
@@ -430,9 +448,7 @@
     if (phase === 'connecting') {
       app.innerHTML = topbar() + '<div class="qtext">Raum wird geöffnet …</div>';
     } else if (phase === 'error') {
-      app.innerHTML = topbar() + '<div class="qtext">Keine Verbindung zum Vermittlungsdienst 😕' +
-        '<div class="sub">Ist der Fernseher mit dem Internet verbunden? (' + esc(extra || '') + ')</div>' +
-        '<div class="sub"><button class="icon-btn" onclick="location.reload()">Nochmal versuchen</button></div></div>';
+      renderError(extra || {});
     } else if (phase === 'lobby') {
       renderLobby();
     } else if (phase === 'question') {
@@ -449,6 +465,32 @@
     if (m) m.onclick = function () { m.textContent = Sound.toggle() ? '🔊' : '🔇'; };
     var pb = document.getElementById('pauseBtn');
     if (pb) pb.onclick = pause;
+  }
+
+  var ERRORS = {
+    lib: ['Dieser Browser ist zu alt für Quiznight 😕',
+      'Die Verbindungs-Bibliothek konnte nicht geladen werden.'],
+    webrtc: ['Dieser TV-Browser kann keine Direktverbindungen (WebRTC) 😕',
+      'Die Handys können sich mit diesem Browser leider nicht verbinden.'],
+    timeout: ['Der Raum konnte nicht geöffnet werden ⏳',
+      'Der Vermittlungsdienst hat nicht geantwortet. Ist das Gerät mit dem Internet verbunden?'],
+    server: ['Keine Verbindung zum Vermittlungsdienst 😕',
+      'Ist das Gerät mit dem Internet verbunden? Manchmal hilft es, es in ein paar Minuten nochmal zu versuchen.']
+  };
+
+  function renderError(e) {
+    var msg = ERRORS[e.reason] || ERRORS.server;
+    var tips = e.reason === 'server' || e.reason === 'timeout'
+      ? '<li>Seite neu laden</li><li>Router/WLAN prüfen</li><li>Alternativ: Laptop per HDMI oder einen Chrome-Tab auf den Fernseher streamen</li>'
+      : '<li>Laptop per HDMI an den Fernseher anschließen und die Seite dort öffnen</li>' +
+        '<li>Oder in Chrome am Laptop/Handy „Streamen“ (Chromecast / Google TV)</li>' +
+        '<li>Oder einen Fire TV Stick mit Silk-Browser nutzen</li>';
+    app.innerHTML = topbar() + '<div class="qtext" style="font-size:2em">' + msg[0] +
+      '<div class="sub">' + msg[1] + '</div>' +
+      '<ul class="sub" style="text-align:left;margin-top:1em">' + tips + '</ul>' +
+      '<div class="sub"><button class="icon-btn" onclick="location.reload()">🔄 Nochmal versuchen</button></div>' +
+      '<div class="sub" style="font-size:0.4em;opacity:0.7">Technische Info: ' + esc(browserInfo()) + ' · ' + esc(e.reason || '') +
+      (e.detail ? ' · ' + esc(e.detail) : '') + (window.__qnErrors && window.__qnErrors.length ? ' · ' + esc(window.__qnErrors.join(' | ')) : '') + '</div></div>';
   }
 
   function renderPause() {

@@ -39,7 +39,13 @@ var Net = (function () {
       };
     }
 
-    var peer = new Peer(PREFIX + code, { debug: 0 });
+    var peer;
+    try {
+      peer = new Peer(PREFIX + code, { debug: 0 });
+    } catch (e) {
+      setTimeout(function () { h.onError({ type: 'init', message: String(e && e.message || e) }); }, 0);
+      return { send: function () {}, close: function () {} };
+    }
     var conns = {};
     var destroyed = false;
     peer.on('open', function () { h.onOpen(); });
