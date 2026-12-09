@@ -85,31 +85,49 @@ var Net = (function () {
       window.addEventListener('pagehide', function () {
         ch.postMessage({ to: 'host', from: id, type: 'bye' });
       });
-      setTimeout(h.onOpen, 0);
+      setTimeout(function () { if (h.onStage) h.onStage('tv'); h.onOpen(); }, 0);
       return {
         send: function (data) { ch.postMessage({ to: 'host', from: id, data: data }); },
         close: function () { ch.postMessage({ to: 'host', from: id, type: 'bye' }); ch.close(); }
       };
     }
 
-    var peer = new Peer({ debug: 0 });
     var conn = null;
     var closed = false;
-    function fail(reason) {
+    var peer;
+    function fail(reason, detail) {
       if (closed) return;
       closed = true;
-      h.onClose(reason);
+      h.onClose(reason, detail);
       try { peer.destroy(); } catch (e) {}
     }
+    if (typeof Peer === 'undefined') {
+      setTimeout(function () { fail('lib'); }, 0);
+      return { send: function () {}, close: function () { closed = true; } };
+    }
+    if (!window.RTCPeerConnection && !window.webkitRTCPeerConnection) {
+      setTimeout(function () { fail('webrtc'); }, 0);
+      return { send: function () {}, close: function () { closed = true; } };
+    }
+    try {
+      peer = new Peer({ debug: 0 });
+    } catch (e) {
+      setTimeout(function () { fail('lib', String(e && e.message || e)); }, 0);
+      return { send: function () {}, close: function () { closed = true; } };
+    }
+    // Schritt 1: Vermittlungsdienst erreicht
     peer.on('open', function () {
+      if (h.onStage) h.onStage('server');
       conn = peer.connect(PREFIX + code, { reliable: true });
-      conn.on('open', function () { h.onOpen(); });
+      // Schritt 2: Direktverbindung zum TV steht
+      conn.on('open', function () { if (h.onStage) h.onStage('tv'); h.onOpen(); });
       conn.on('data', function (d) { h.onData(d); });
       conn.on('close', function () { fail('closed'); });
-      conn.on('error', function () { fail('error'); });
+      conn.on('error', function (e) { fail('error', e && (e.type || e.message)); });
     });
     peer.on('error', function (err) {
-      fail(err && err.type === 'peer-unavailable' ? 'not-found' : 'error');
+      var type = err && err.type;
+      fail(type === 'peer-unavailable' ? 'not-found' : (type === 'browser-incompatible' ? 'webrtc' : 'error'), type);
     });
     return {
       send: function (data) { if (conn && conn.open) conn.send(data); },

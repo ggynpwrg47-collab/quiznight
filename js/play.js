@@ -118,33 +118,113 @@
 
   function showErr(t) { document.getElementById('err').textContent = t; }
 
-  function connect() {
+  var CONNECT_TIMEOUT_MS = 12000;
+
+  function browserInfo() {
+    var ua = navigator.userAgent;
+    var name = /SamsungBrowser\/(\d+)/.test(ua) ? 'Samsung Internet ' + RegExp.$1
+      : /; wv\)/.test(ua) ? 'Android-WebView (In-App-Browser)'
+      : /Firefox\/(\d+)/.test(ua) ? 'Firefox ' + RegExp.$1
+      : /CriOS\/(\d+)/.test(ua) ? 'Chrome iOS ' + RegExp.$1
+      : /Chrome\/(\d+)/.test(ua) ? 'Chrome ' + RegExp.$1
+      : /Version\/(\d+).*Safari/.test(ua) ? 'Safari ' + RegExp.$1 : 'unbekannter Browser';
+    var os = /Android (\d+)/.test(ua) ? 'Android ' + RegExp.$1 : /iPhone OS (\d+)/.test(ua) ? 'iOS ' + RegExp.$1 : '';
+    return name + (os ? ', ' + os : '');
+  }
+
+  // retry: interner Zähler für den automatischen zweiten Versuch
+  function connect(retry) {
+    retry = retry === true;
     if (link) link.close();
-    showOverlay('<div class="big-emoji">📡</div><h2>Verbinde mit Raum ' + esc(me.code) + ' …</h2>');
-    var opened = false;
     var attempt = ++connectAttempt;
+    var stage = 'start';
+    var opened = false;
     state = null;
+
+    function progress() {
+      var text = stage === 'start' ? 'Suche Vermittlungsdienst …' : 'Verbinde mit dem Fernseher …';
+      showOverlay('<div class="big-emoji">📡</div><h2>Raum ' + esc(me.code) + '</h2>' +
+        '<div class="muted">' + text + (retry ? '<br>(zweiter Versuch)' : '') + '</div>' +
+        '<button class="btn ghost" id="abort">Abbrechen</button>');
+      document.getElementById('abort').onclick = function () {
+        connectAttempt++;
+        if (link) { link.close(); link = null; }
+        hideOverlay();
+        renderJoin();
+      };
+    }
+    function current() { return attempt === connectAttempt; }
+    function giveUp(reason, detail) {
+      if (!current()) return;
+      connectAttempt++;
+      if (link) { link.close(); link = null; }
+      if (!retry && (reason === 'timeout' || reason === 'error')) return connect(true);  // einmal still neu versuchen
+      var generic = reason === 'timeout' || reason === 'error' || reason === 'closed';
+      showConnectHelp(generic ? stage : reason, detail || (reason !== 'timeout' ? reason : ''));
+    }
+
+    progress();
+    setTimeout(function () { if (current() && !state) giveUp('timeout'); }, CONNECT_TIMEOUT_MS);
+
     link = Net.join(me.code, {
+      onStage: function (st) {
+        if (!current()) return;
+        stage = st;
+        if (st === 'server') progress();
+      },
       onOpen: function () {
+        if (!current()) return;
         opened = true;
         send({ t: 'join', pid: pid, name: me.name, avatar: me.avatar });
-        // Antwortet der TV nicht (z. B. falscher Code im Testmodus), Hinweis zeigen
-        setTimeout(function () {
-          if (attempt === connectAttempt && !state && link) { link.close(); link = null; hideOverlay(); renderJoin('Raum nicht gefunden. Code richtig?'); }
-        }, 6000);
       },
-      onData: onState,
-      onClose: function (reason) {
+      onData: function (msg) { if (current()) onState(msg); },
+      onClose: function (reason, detail) {
+        if (!current()) return;
         link = null;
-        if (reason === 'not-found') { hideOverlay(); renderJoin('Raum ' + me.code + ' nicht gefunden. Läuft das Quiz auf dem TV?'); return; }
-        if (!opened && !joined) { hideOverlay(); renderJoin('Verbindung fehlgeschlagen. Seid ihr im selben WLAN?'); return; }
+        if (reason === 'not-found') { connectAttempt++; hideOverlay(); renderJoin('Raum ' + me.code + ' nicht gefunden. Läuft das Quiz auf dem TV? Code richtig?'); return; }
+        if (!opened && !joined) return giveUp(reason, detail);
         showOverlay('<div class="big-emoji">🔌</div><h2>Verbindung getrennt</h2>' +
           '<button class="btn" id="re">Neu verbinden</button>' +
           '<button class="btn ghost" id="leave">Anderer Raum</button>');
-        document.getElementById('re').onclick = connect;
+        document.getElementById('re').onclick = function () { connect(); };
         document.getElementById('leave').onclick = function () { hideOverlay(); renderJoin(); };
       }
     });
+  }
+
+  var HELP = {
+    start: ['Kein Kontakt zum Vermittlungsdienst',
+      ['Ist das Handy online? Eine andere Webseite öffnen und prüfen.',
+       'VPN, Werbeblocker oder „Privates DNS“ (Android-Einstellungen → Netzwerk) kurz ausschalten.',
+       'Datensparmodus ausschalten.']],
+    server: ['Das Handy erreicht den Fernseher nicht',
+      ['Mit dem WLAN verbinden, und zwar mit demselben wie der Fernseher, nicht mit mobilen Daten.',
+       'Kein Gast-WLAN: Dort können sich Geräte oft nicht gegenseitig sehen.',
+       'Seite in Chrome öffnen statt im Browser der QR-Scanner-App (Adresse kopieren und in Chrome einfügen).',
+       'VPN ausschalten.']],
+    tv: ['Der Fernseher antwortet nicht',
+      ['Stimmt der Raum-Code?', 'Die Seite auf dem Fernseher neu laden und den neuen Code eingeben.']],
+    lib: ['Dieser Browser ist zu alt', ['Die Seite in einem aktuellen Chrome öffnen oder den Browser aktualisieren.']],
+    webrtc: ['Dieser Browser unterstützt keine Direktverbindungen',
+      ['Die Seite in Chrome öffnen statt im Browser der QR-Scanner-App.', 'Browser aktualisieren.']],
+    error: ['Verbindung fehlgeschlagen', ['Nochmal versuchen.', 'Mit demselben WLAN wie der Fernseher verbinden.']]
+  };
+
+  function showConnectHelp(key, detail) {
+    var h = HELP[key] || HELP.error;
+    var tips = h[1].slice();
+    if (/; wv\)/.test(navigator.userAgent)) {
+      tips.unshift('<b>Du bist im Browser einer App</b> (z. B. QR-Scanner). Bitte die Adresse in Chrome öffnen.');
+    }
+    showOverlay('<div class="big-emoji">😕</div><h2>' + h[0] + '</h2>' +
+      '<ul style="text-align:left;line-height:1.45;padding-left:20px;margin:0">' +
+      tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
+      '<button class="btn" id="re">Nochmal versuchen</button>' +
+      '<button class="btn ghost" id="leave">Zurück</button>' +
+      '<div class="muted" style="font-size:12px">Technische Info: ' + esc(browserInfo()) + ' · ' + esc(key) +
+      (detail ? ' · ' + esc(detail) : '') + '</div>');
+    document.getElementById('re').onclick = function () { connect(); };
+    document.getElementById('leave').onclick = function () { hideOverlay(); renderJoin(); };
   }
 
   // Handy war gesperrt → beim Zurückkommen automatisch wieder verbinden
