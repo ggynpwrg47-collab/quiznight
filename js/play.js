@@ -28,7 +28,7 @@
   var connectAttempt = 0;
   var editing = false;
   var nextShownAt = 0, nextKey = '';   // Weiter-Button erst nach kurzer Sperre aktiv
-  var NEXT_LOCK_MS = 1500;
+  var NEXT_LOCK_MS = 0;     // Weiter-Button ist sofort aktiv (sitzt oben, weg von den Antworten)
   var yearDraft = {};   // Schätzwert pro Frage
 
   function esc(s) {

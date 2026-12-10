@@ -15,8 +15,7 @@ Läuft komplett im Browser, ohne eigenen Server und ohne App-Installation.
 
 **Ablauf:** Aufgelöst wird automatisch, sobald alle geantwortet haben oder die Zeit um ist; danach geht es von selbst
 weiter. Wer nicht warten will: Hat die Spielleitung selbst geantwortet, kann sie oben **gedrückt halten zum
-Auflösen** (1,5 s halten – kurzes Antippen löst nichts aus). Außerdem gibt es bei Auflösung und Zwischenstand oben einen **Weiter ⏭**-Button
-(wird erst nach 1,5 s aktiv, damit man ihn nicht aus Versehen beim schnellen Antworten trifft).
+Auflösen** (1,5 s halten – kurzes Antippen löst nichts aus). Außerdem gibt es bei Auflösung und Zwischenstand oben einen **Weiter ⏭**-Button.
 
 Alle Geräte am besten im **selben WLAN**.
 
@@ -28,9 +27,9 @@ Alle Geräte am besten im **selben WLAN**.
 🤓 Unnützes Wissen · ⚽ Sport · 📺 Serien & TV · 🍕 Essen & Trinken · 🌍 Geografie & Reisen ·
 📼 80er, 90er & 2000er · 🐾 Tierwelt · 🎮 Videospiele · 📚 Bücher & Märchen · 🇩🇪 Typisch Deutsch ·
 🏛️ Politik · 🩺 Gesundheit & Körper · 🤪 Wortwitze · 🚗 Autos ·
-🖖 Nerdwissen · 🎎 Andere Länder – andere Sitten
+🖖 Nerdwissen · 🎎 Andere Länder – andere Sitten · 💻 IT-Fachwissen
 
-Zusammen rund 1.280 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
+Zusammen rund 1.330 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
 
 ## Fragetypen
 
