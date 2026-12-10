@@ -220,7 +220,7 @@
       if (phase === 'question' && q) {
         s.q = { kind: q.k === 'year' ? 'year' : 'mc', answered: p.answer !== null, text: phoneText(q),
           done: connected().filter(function (x) { return x.answer !== null; }).length };
-        if (q.k === 'year') { s.q.min = YEAR_MIN; s.q.max = new Date().getFullYear(); }
+        if (q.k === 'year') { s.q.min = q.y < YEAR_MIN ? 1400 : YEAR_MIN; s.q.max = new Date().getFullYear(); }   // ältere Ereignisse (z. B. Gutenberg) brauchen mehr Spielraum
         else s.q.options = q.options;
       }
       if (phase === 'reveal' && q) {

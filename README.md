@@ -30,7 +30,7 @@ Alle Geräte am besten im **selben WLAN**.
 🏛️ Politik · 🩺 Gesundheit & Körper · 🤪 Wortwitze · 🚗 Autos ·
 🖖 Nerdwissen · 🎎 Andere Länder – andere Sitten
 
-Zusammen rund 870 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
+Zusammen rund 1.280 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
 
 ## Fragetypen
 
