@@ -13,6 +13,11 @@ Läuft komplett im Browser, ohne eigenen Server und ohne App-Installation.
 **Pause:** Jede Person kann am Handy mit ⏸ pausieren (der Countdown stoppt). In der Pause kann die Spielleitung
 **zurück zum Menü**: Die Runde endet, alle Spieler bleiben im Raum.
 
+**Ablauf:** Aufgelöst wird automatisch, sobald alle geantwortet haben oder die Zeit um ist; danach geht es von selbst
+weiter. Wer nicht warten will: Die Spielleitung hat bei Auflösung und Zwischenstand oben einen **Weiter ⏭**-Button
+(wird erst nach 1,5 s aktiv, damit man ihn nicht aus Versehen beim schnellen Antworten trifft). Eine laufende Frage
+lässt sich nie überspringen.
+
 Alle Geräte am besten im **selben WLAN**.
 
 **Am TV/Laptop:** `Enter` = Start/Weiter · `P` oder `Esc` = Pause · `M` (in der Pause) = Menü · `F` = Vollbild · 🔊 = Ton an/aus

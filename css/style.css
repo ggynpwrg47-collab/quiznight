@@ -163,17 +163,25 @@ body.tv {
 }
 
 /* Frage */
-.qwrap { flex: 1; display: flex; flex-direction: column; }
-.qmeta { display: flex; justify-content: space-between; color: var(--muted); font-size: 1.2em; margin-top: 1vh; }
+.qwrap { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 0 2vw 1vh; margin: 0 -2vw; }
+.qmeta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 1.2em; margin-top: 1vh; }
 .qbadge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   background: var(--card-strong);
-  border-radius: 1em;
-  padding: 0.2em 0.8em;
+  border-radius: 1.2em;
+  padding: 0.25em 1em 0.25em 0.35em;
   color: var(--text);
+  }
+.qbadge.pop { animation: badgeIn 0.6s ease-out;
 }
+.qbadge .cat-ico { font-size: 2.1em; line-height: 1; margin-right: 0.3em; }
+.qbadge .cat-txt { display: flex; flex-direction: column; line-height: 1.15; }
+.qbadge .cat-txt b { font-size: 1.15em; }
+.qbadge .cat-txt small { font-size: 0.75em; color: var(--muted); font-weight: 700; }
+@keyframes badgeIn { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: none; opacity: 1; } }
 .qtext {
-  flex: 1;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -184,9 +192,11 @@ body.tv {
   line-height: 1.2;
   padding: 0 4vw;
 }
-.qtext .emoji { font-size: 3em; line-height: 1.2; letter-spacing: 0.1em; }
-.qtext .quote { font-style: italic; font-size: 1.1em; }
+.qtext .prompt { font-size: 0.85em; margin-bottom: 0.25em; }
+.qtext .emoji { font-size: 1.9em; line-height: 1.15; letter-spacing: 0.08em; }
+.qtext .quote { font-style: italic; font-size: 1em; }
 .qtext .sub { font-size: 0.55em; color: var(--muted); font-weight: 700; margin-top: 0.5em; }
+.options, .timer, .answered-row, .qmeta { flex-shrink: 0; }
 .qtext.in { animation: slideIn 0.5s ease-out; }
 @keyframes slideIn { from { opacity: 0; transform: translateY(2vh); } to { opacity: 1; transform: none; } }
 
@@ -521,3 +531,54 @@ body.home p { color: var(--muted); font-size: 18px; line-height: 1.5; }
 
 .cat-head { display: flex; justify-content: space-between; align-items: center; width: 100%; }
 .cat-head button { background: var(--card-strong); border-radius: 10px; padding: 6px 12px; font-weight: 800; font-size: 14px; }
+
+/* Handy: Kategorie + Frage über den Antworten */
+.qinfo { text-align: center; margin-bottom: 12px; }
+.qcat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 6px 12px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+.qcat .ico { font-size: 30px; line-height: 1; }
+.qcat b { display: block; font-size: 16px; }
+.qcat small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+.qprompt { font-size: 18px; font-weight: 800; line-height: 1.25; }
+.qemoji { font-size: 34px; line-height: 1.2; margin-top: 4px; letter-spacing: 0.05em; }
+.qquote { font-style: italic; font-size: 16px; margin-top: 4px; color: var(--muted); }
+
+/* Weiter-Button (Spielleitung): oben, mit kurzer Sperre gegen Versehen */
+.next-top {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: 14px 0;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: var(--card-strong);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 800;
+  border: 2px solid var(--gold);
+}
+.next-top .lbl { position: relative; }
+.next-top .fill { display: none; }
+.next-top.locked { opacity: 0.55; border-color: transparent; }
+.next-top.locked .fill {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.12);
+  transform-origin: left;
+  animation-name: nextFill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes nextFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }

@@ -27,6 +27,8 @@
   var gameLength = 15;
   var connectAttempt = 0;
   var editing = false;
+  var nextShownAt = 0, nextKey = '';   // Weiter-Button erst nach kurzer Sperre aktiv
+  var NEXT_LOCK_MS = 1500;
   var yearDraft = {};   // Schätzwert pro Frage
 
   function esc(s) {
@@ -303,6 +305,44 @@
     bindHead();
   }
 
+  function catLine(s) {
+    if (!s.cat) return '';
+    return '<div class="qcat"><span class="ico">' + s.cat.icon + '</span><span><b>' + esc(s.cat.title) + '</b>' +
+      '<small>' + esc(s.cat.kind) + ' · Frage ' + s.num + ' / ' + s.total + '</small></span></div>';
+  }
+
+  function qInfo(s) {
+    var t = s.q && s.q.text;
+    if (!t) return catLine(s);
+    return catLine(s) + '<div class="qprompt">' + esc(t.prompt) + '</div>' +
+      (t.emoji ? '<div class="qemoji">' + esc(t.emoji) + '</div>' : '') +
+      (t.quote ? '<div class="qquote">' + esc(t.quote) + '</div>' : '');
+  }
+
+  // Weiter-Button für die Spielleitung: oben (weg von den Antwortfeldern) und erst nach kurzer Sperre tippbar.
+  function nextBtn(s) {
+    if (!s.vip || s.paused) return '';
+    var key = s.phase + s.num;
+    if (key !== nextKey) { nextKey = key; nextShownAt = Date.now(); }
+    var left = Math.max(0, NEXT_LOCK_MS - (Date.now() - nextShownAt));
+    return '<button class="next-top' + (left ? ' locked' : '') + '" id="next"' + (left ? ' disabled' : '') + '>' +
+      '<span class="fill" style="animation-duration:' + left + 'ms"></span><span class="lbl">Weiter ⏭</span></button>';
+  }
+  function bindNext() {
+    var b = document.getElementById('next');
+    if (!b) return;
+    var key = nextKey;
+    if (b.disabled) setTimeout(function () {
+      if (nextKey === key && b.parentNode) { b.disabled = false; b.className = 'next-top'; }
+    }, Math.max(0, NEXT_LOCK_MS - (Date.now() - nextShownAt)));
+    b.onclick = function () {
+      if (b.disabled) return;
+      b.disabled = true;
+      buzz(20);
+      send({ t: 'next' });
+    };
+  }
+
   function renderScreen() {
     var s = state;
     if (s.phase === 'lobby') {
@@ -359,7 +399,7 @@
         return;
       }
       if (s.q.kind === 'year') return renderYear();
-      app.innerHTML = head() + '<div class="muted" style="text-align:center;margin-bottom:10px">Frage ' + s.num + ' / ' + s.total + '</div>' +
+      app.innerHTML = head() + '<div class="qinfo">' + qInfo(s) + '</div>' +
         '<div class="answers">' + s.q.options.map(function (o, i) {
           return '<button class="a' + i + '" data-i="' + i + '"><span class="shape">' + SHAPES[i] + '</span><span>' + esc(o) + '</span></button>';
         }).join('') + '</div>';
@@ -382,16 +422,18 @@
       else if (r.correct) { icon = '🎉'; title = '<h1 class="result-ok">Richtig!</h1>'; }
       else if (r.gain > 0) { icon = '👍'; title = '<h1>Knapp daneben!</h1>'; }
       else { icon = '😬'; title = '<h1 class="result-bad">Leider falsch</h1>'; }
-      app.innerHTML = head() + '<div class="center"><div class="big-emoji">' + icon + '</div>' + title +
+      app.innerHTML = head() + nextBtn(s) + catLine(s) + '<div class="center"><div class="big-emoji">' + icon + '</div>' + title +
         '<div class="pts-gain">+' + r.gain + '</div>' +
         '<div class="muted">Richtig: <b>' + esc(r.solution) + '</b></div>' +
         '<div class="muted">Du bist auf Platz ' + s.rank + '</div>' + '</div>';
+      bindNext();
       return;
     }
 
     if (s.phase === 'scores') {
-      app.innerHTML = head() + '<div class="center"><div class="big-emoji">📊</div><h1>Platz ' + s.rank + '</h1>' +
+      app.innerHTML = head() + nextBtn(s) + '<div class="center"><div class="big-emoji">📊</div><h1>Platz ' + s.rank + '</h1>' +
         '<div class="muted">' + s.me.score + ' Punkte · Frage ' + s.num + ' von ' + s.total + ' geschafft</div>' + '</div>';
+      bindNext();
       return;
     }
 
@@ -414,9 +456,8 @@
     var key = s.num;
     if (yearDraft[key] === undefined) yearDraft[key] = 1990;
     var val = yearDraft[key];
-    app.innerHTML = head() +
+    app.innerHTML = head() + '<div class="qinfo">' + qInfo(s) + '</div>' +
       '<div class="center year-pick">' +
-      '<div class="muted">Frage ' + s.num + ' / ' + s.total + ' · In welchem Jahr?</div>' +
       '<div class="val" id="yv">' + val + '</div>' +
       '<input type="range" id="yr" min="' + s.q.min + '" max="' + s.q.max + '" value="' + val + '">' +
       '<div class="steps"><button data-d="-10">−10</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="10">+10</button></div>' +

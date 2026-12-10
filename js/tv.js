@@ -182,6 +182,8 @@
       startGame(n);
     } else if (msg.t === 'answer' && phase === 'question' && !paused) {
       submitAnswer(player, msg);
+    } else if (msg.t === 'next' && isVip && !paused) {
+      skip();
     } else if (msg.t === 'pause') {
       pause();
     } else if (msg.t === 'resume') {
@@ -211,9 +213,10 @@
     if (game) {
       var q = game.qs[game.i];
       s.num = game.i + 1;
+      if (q) s.cat = { icon: q.pack.icon, title: q.pack.title, kind: KIND[q.k] };
       s.total = game.qs.length;
       if (phase === 'question' && q) {
-        s.q = { kind: q.k === 'year' ? 'year' : 'mc', answered: p.answer !== null };
+        s.q = { kind: q.k === 'year' ? 'year' : 'mc', answered: p.answer !== null, text: phoneText(q) };
         if (q.k === 'year') { s.q.min = YEAR_MIN; s.q.max = new Date().getFullYear(); }
         else s.q.options = q.options;
       }
@@ -373,6 +376,12 @@
     schedule(showScores, REVEAL_MS);
   }
 
+  // Nur Auflösung/Zwischenstand überspringen – nie eine laufende Frage.
+  function skip() {
+    if (phase === 'reveal') showScores();
+    else if (phase === 'scores') nextQuestion();
+  }
+
   function showScores() {
     clearTimers();
     if (game.i >= game.qs.length - 1) return showFinal();
@@ -451,6 +460,7 @@
     } else if (phase === 'final') {
       renderFinal();
     }
+    if (phase === 'question' || phase === 'reveal') fitQuestion();
     if (paused) renderPause();
     var m = document.getElementById('mute');
     if (m) m.onclick = function () { m.textContent = Sound.toggle() ? '🔊' : '🔇'; };
@@ -532,16 +542,24 @@
       '</div>';
   }
 
+  function phoneText(q) {
+    var s = q.src;
+    if (q.k === 'emoji') return { prompt: s.p || 'Welcher Film ist das?', emoji: s.e };
+    if (q.k === 'quote') return { prompt: s.p || 'Wer sagt das?', quote: s.q };
+    if (q.k === 'year') return { prompt: s.film ? 'In welchem Jahr kam „' + s.film + '“ in die Kinos?' : s.q };
+    return { prompt: s.q };
+  }
+
   function questionHtml(q) {
     var s = q.src;
-    if (q.k === 'emoji') return '<div class="emoji">' + esc(s.e) + '</div><div class="sub">' + esc(s.p || 'Welcher Film ist das?') + '</div>';
-    if (q.k === 'quote') return '<div class="quote">' + esc(s.q) + '</div><div class="sub">' + esc(s.p || 'Wer sagt das?') + '</div>';
+    if (q.k === 'emoji') return '<div class="prompt">' + esc(s.p || 'Welcher Film ist das?') + '</div><div class="emoji">' + esc(s.e) + '</div>';
+    if (q.k === 'quote') return '<div class="prompt">' + esc(s.p || 'Wer sagt das?') + '</div><div class="quote">' + esc(s.q) + '</div>';
     if (q.k === 'year') return s.film ? 'In welchem Jahr kam<br>„' + esc(s.film) + '“<br>in die Kinos?' : esc(s.q);
     return esc(s.q);
   }
 
   function kindLabel(q) {
-    return q.pack.icon + ' ' + esc(q.pack.title) + ' · ' + KIND[q.k];
+    return '<span class="cat-ico">' + q.pack.icon + '</span><span class="cat-txt"><b>' + esc(q.pack.title) + '</b><small>' + KIND[q.k] + '</small></span>';
   }
 
   function chipsHtml() {
@@ -552,6 +570,17 @@
   function renderAnsweredRow() {
     var el = document.getElementById('answered');
     if (el) el.innerHTML = chipsHtml();
+  }
+
+  // Lange Fragen/Antworten: Schrift schrittweise verkleinern, bis alles auf den Bildschirm passt.
+  function fitQuestion() {
+    var w = app.querySelector('.qwrap');
+    if (!w) return;
+    var scale = 1;
+    while (w.scrollHeight > w.clientHeight + 1 && scale > 0.55) {
+      scale -= 0.05;
+      w.style.fontSize = scale + 'em';
+    }
   }
 
   function renderQuestion() {
@@ -567,7 +596,7 @@
     }
     app.innerHTML = topbar('<span id="secs">' + Math.ceil(left / 1000) + '</span> s') +
       '<div class="qwrap">' +
-      '<div class="qmeta"><span class="qbadge">' + kindLabel(q) + '</span><span>Frage ' + (game.i + 1) + ' / ' + game.qs.length + '</span></div>' +
+      '<div class="qmeta"><span class="qbadge' + (paused ? '' : ' pop') + '">' + kindLabel(q) + '</span><span>Frage ' + (game.i + 1) + ' / ' + game.qs.length + '</span></div>' +
       '<div class="qtext' + (paused ? '' : ' in') + '">' + questionHtml(q) + '</div>' + opts +
       '<div class="timer"><div id="timebar" style="transform:scaleX(' + (left / (q.duration * 1000)) + ')"></div></div>' +
       '<div class="answered-row" id="answered">' + chipsHtml() + '</div></div>';
@@ -596,7 +625,8 @@
       var sub = right === 0 ? 'Niemand wusste es! 😱' : (right === players.length && players.length > 1 ? 'Alle richtig! 🎉' : right + ' von ' + players.length + ' richtig');
       body = '<div class="qtext">' + questionHtml(q) + '<div class="sub">' + sub + '</div></div><div class="options">' + opts + '</div>';
     }
-    app.innerHTML = topbar('Frage ' + (game.i + 1) + ' / ' + game.qs.length) + '<div class="qwrap">' + body + '</div>';
+    app.innerHTML = topbar('Frage ' + (game.i + 1) + ' / ' + game.qs.length) + '<div class="qwrap">' +
+      '<div class="qmeta"><span class="qbadge">' + kindLabel(q) + '</span><span></span></div>' + body + '</div>';
   }
 
   function renderScores() {
@@ -663,6 +693,7 @@
       backToLobby();
     } else if (k === 'Enter' || k === ' ') {
       if (paused) resume();
+      else if (phase === 'reveal' || phase === 'scores') skip();
       else if (phase === 'lobby' && connected().length) startGame(15);
       else if (phase === 'final') backToLobby();
     } else if (k === 'f' || k === 'F') {
