@@ -389,24 +389,26 @@
     if (s.phase === 'lobby') {
       var catsHtml = s.vip
         ? '<div class="cat-head"><span class="muted">Kategorien (' + s.cats.length + '/' + s.catsAll.length + ')</span>' +
-          '<button id="allCats">' + (s.cats.length === s.catsAll.length ? 'Nur eine' : 'Alle') + '</button></div>' +
+          '<button id="allCats">' + (s.cats.length === s.catsAll.length ? 'Alle abwählen' : 'Alle auswählen') + '</button></div>' +
           '<div class="cat-grid">' + s.catsAll.map(function (c) {
             return '<button data-c="' + c.id + '"' + (s.cats.indexOf(c.id) >= 0 ? ' class="sel"' : '') + '>' + c.icon + ' ' + esc(c.title) + '</button>';
           }).join('') + '</div>'
         : '<div class="muted">Kategorien: ' + s.catsAll.filter(function (c) { return s.cats.indexOf(c.id) >= 0; })
-            .map(function (c) { return c.icon + ' ' + esc(c.title); }).join(', ') + '</div>';
+            .map(function (c) { return c.icon + ' ' + esc(c.title); }).join(', ') + (s.cats.length ? '' : 'noch keine ausgewählt') + '</div>';
       var ctrl = s.vip
         ? '<div class="muted">Du bist die Spielleitung 👑<br>Wie lang soll die Runde sein?</div>' +
           '<div class="seg">' + [10, 15, 20].map(function (n) {
             return '<button data-n="' + n + '"' + (n === gameLength ? ' class="sel"' : '') + '>' + n + ' Fragen</button>';
           }).join('') + '</div>' +
-          '<button class="btn" id="start">Spiel starten (' + s.players + (s.players === 1 ? ' Spieler' : ' Spieler') + ')</button>'
+          (s.cats.length
+            ? '<button class="btn" id="start">Spiel starten (' + s.players + ' Spieler)</button>'
+            : '<button class="btn" id="start" disabled>Erst Kategorien auswählen</button>')
         : '<div class="muted">Warte, bis die Spielleitung startet …</div>';
       app.innerHTML = head() + '<div class="center"><div class="big-emoji">' + esc(s.me.avatar) + '</div>' +
         '<h1>Du bist dabei!</h1><div class="muted">Schau auf den Fernseher 📺</div>' + catsHtml + ctrl + '</div>';
       var all = document.getElementById('allCats');
       if (all) all.onclick = function () {
-        var cats = s.cats.length === s.catsAll.length ? [s.catsAll[0].id] : s.catsAll.map(function (c) { return c.id; });
+        var cats = s.cats.length === s.catsAll.length ? [] : s.catsAll.map(function (c) { return c.id; });
         s.cats = cats;
         send({ t: 'cats', cats: cats });
         render();
@@ -417,7 +419,7 @@
           var id = this.getAttribute('data-c');
           var cats = s.cats.slice();
           var at = cats.indexOf(id);
-          if (at >= 0) { if (cats.length === 1) return; cats.splice(at, 1); }   // mind. eine Kategorie
+          if (at >= 0) cats.splice(at, 1);
           else cats.push(id);
           s.cats = cats;
           send({ t: 'cats', cats: cats });

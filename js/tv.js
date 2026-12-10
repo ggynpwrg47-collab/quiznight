@@ -176,7 +176,8 @@
 
     if (msg.t === 'cats' && isVip && phase === 'lobby') {
       var cats = (msg.cats || []).filter(function (id) { return getPack(id); });
-      if (cats.length) { selectedCats = cats; broadcast(); render(); }
+      selectedCats = cats;   // auch leer erlaubt – dann kann nur nicht gestartet werden
+      broadcast(); render();
     } else if (msg.t === 'start' && isVip && phase === 'lobby') {
       var n = [10, 15, 20].indexOf(msg.count) >= 0 ? msg.count : 15;
       startGame(n);
@@ -281,6 +282,7 @@
 
   /* ------------------------------------------------------------ Spielablauf */
   function startGame(n) {
+    if (!selectedCats.length) return;   // ohne Kategorie kein Spiel
     clearTimers();
     paused = null;
     players = players.filter(function (p) { return p.connId; });
