@@ -16,7 +16,8 @@ Läuft komplett im Browser, ohne eigenen Server und ohne App-Installation.
 **Ablauf:** Aufgelöst wird automatisch, sobald alle geantwortet haben oder die Zeit um ist; danach geht es von selbst
 weiter. Wer nicht warten will: Hat die Spielleitung selbst geantwortet, kann sie oben **gedrückt halten zum
 Auflösen** (1,5 s halten – kurzes Antippen löst nichts aus). Außerdem gibt es bei Auflösung und Zwischenstand oben einen **Weiter ⏭**-Button
-(wird erst nach 1,5 s aktiv, damit man ihn nicht aus Versehen beim schnellen Antworten trifft). 
+(wird erst nach 1,5 s aktiv, damit man ihn nicht aus Versehen beim schnellen Antworten trifft).
+
 Alle Geräte am besten im **selben WLAN**.
 
 **Am TV/Laptop:** `Enter` = Start/Weiter · `P` oder `Esc` = Pause · `M` (in der Pause) = Menü · `F` = Vollbild · 🔊 = Ton an/aus
