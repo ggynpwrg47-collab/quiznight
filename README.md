@@ -14,10 +14,9 @@ Läuft komplett im Browser, ohne eigenen Server und ohne App-Installation.
 **zurück zum Menü**: Die Runde endet, alle Spieler bleiben im Raum.
 
 **Ablauf:** Aufgelöst wird automatisch, sobald alle geantwortet haben oder die Zeit um ist; danach geht es von selbst
-weiter. Wer nicht warten will: Die Spielleitung hat bei Auflösung und Zwischenstand oben einen **Weiter ⏭**-Button
-(wird erst nach 1,5 s aktiv, damit man ihn nicht aus Versehen beim schnellen Antworten trifft). Eine laufende Frage
-lässt sich nie überspringen.
-
+weiter. Wer nicht warten will: Hat die Spielleitung selbst geantwortet, kann sie oben **gedrückt halten zum
+Auflösen** (1,5 s halten – kurzes Antippen löst nichts aus). Außerdem gibt es bei Auflösung und Zwischenstand oben einen **Weiter ⏭**-Button
+(wird erst nach 1,5 s aktiv, damit man ihn nicht aus Versehen beim schnellen Antworten trifft). 
 Alle Geräte am besten im **selben WLAN**.
 
 **Am TV/Laptop:** `Enter` = Start/Weiter · `P` oder `Esc` = Pause · `M` (in der Pause) = Menü · `F` = Vollbild · 🔊 = Ton an/aus
@@ -27,9 +26,10 @@ Alle Geräte am besten im **selben WLAN**.
 🏰 Disney & Pixar (inkl. Disney-Songs) · 🎬 Filme · 🎵 Musik · ⭐ Stars & Sternchen · 🎭 Musicals ·
 🤓 Unnützes Wissen · ⚽ Sport · 📺 Serien & TV · 🍕 Essen & Trinken · 🌍 Geografie & Reisen ·
 📼 80er, 90er & 2000er · 🐾 Tierwelt · 🎮 Videospiele · 📚 Bücher & Märchen · 🇩🇪 Typisch Deutsch ·
-🏛️ Politik · 🩺 Gesundheit & Körper · 🤪 Wortwitze · 🚗 Autos
+🏛️ Politik · 🩺 Gesundheit & Körper · 🤪 Wortwitze · 🚗 Autos ·
+🖖 Nerdwissen · 🎎 Andere Länder – andere Sitten
 
-Zusammen rund 780 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
+Zusammen rund 870 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
 
 ## Fragetypen
 

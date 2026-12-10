@@ -182,6 +182,8 @@
       startGame(n);
     } else if (msg.t === 'answer' && phase === 'question' && !paused) {
       submitAnswer(player, msg);
+    } else if (msg.t === 'reveal' && isVip && !paused && phase === 'question' && player.answer !== null) {
+      endQuestion();
     } else if (msg.t === 'next' && isVip && !paused) {
       skip();
     } else if (msg.t === 'pause') {
@@ -216,7 +218,8 @@
       if (q) s.cat = { icon: q.pack.icon, title: q.pack.title, kind: KIND[q.k] };
       s.total = game.qs.length;
       if (phase === 'question' && q) {
-        s.q = { kind: q.k === 'year' ? 'year' : 'mc', answered: p.answer !== null, text: phoneText(q) };
+        s.q = { kind: q.k === 'year' ? 'year' : 'mc', answered: p.answer !== null, text: phoneText(q),
+          done: connected().filter(function (x) { return x.answer !== null; }).length };
         if (q.k === 'year') { s.q.min = YEAR_MIN; s.q.max = new Date().getFullYear(); }
         else s.q.options = q.options;
       }
@@ -332,6 +335,8 @@
     p.answerMs = Date.now() - q.startedAt;
     Sound.answer();
     sendState(p);
+    var vip = getPlayer(vipId);
+    if (vip && vip !== p && vip.answer !== null) sendState(vip);   // Fortschritt für den Auflösen-Knopf
     renderAnsweredRow();
     var waiting = connected().filter(function (x) { return x.answer === null; });
     if (waiting.length === 0) {

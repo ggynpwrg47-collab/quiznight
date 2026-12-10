@@ -343,6 +343,47 @@
     };
   }
 
+  // Auflösen-Knopf (Spielleitung, nach eigener Antwort): muss 1,5 s GEDRÜCKT GEHALTEN werden –
+  // ein schneller Tipp direkt nach dem Antworten löst nichts aus.
+  var HOLD_MS = 1500;
+  function revealBtn(s) {
+    if (!s.vip || s.paused || s.players < 2) return '';
+    return '<div class="muted" id="revcount" data-n="' + s.num + '" style="text-align:center;margin-bottom:6px">' + (s.q.done || 1) + ' von ' + s.players + ' haben geantwortet</div>' +
+      '<button class="next-top hold" id="reveal"><span class="fill"></span><span class="lbl">Gedrückt halten zum Auflösen 👆</span></button>';
+  }
+  function bindReveal() {
+    var b = document.getElementById('reveal');
+    if (!b) return;
+    var timer = null, fill = b.querySelector('.fill');
+    function start(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (timer) return;
+      b.className = 'next-top hold holding';
+      fill.style.animationDuration = HOLD_MS + 'ms';
+      timer = setTimeout(function () {
+        timer = null;
+        b.className = 'next-top hold';
+        b.disabled = true;
+        b.querySelector('.lbl').textContent = 'Wird aufgelöst …';
+        buzz(40);
+        send({ t: 'reveal' });
+      }, HOLD_MS);
+    }
+    function stop() {
+      if (!timer) return;
+      clearTimeout(timer);
+      timer = null;
+      b.className = 'next-top hold';
+    }
+    b.addEventListener('touchstart', start);
+    b.addEventListener('mousedown', start);
+    b.addEventListener('touchend', stop);
+    b.addEventListener('touchcancel', stop);
+    b.addEventListener('mouseup', stop);
+    b.addEventListener('mouseleave', stop);
+    b.oncontextmenu = function () { return false; };
+  }
+
   function renderScreen() {
     var s = state;
     if (s.phase === 'lobby') {
@@ -394,8 +435,14 @@
 
     if (s.phase === 'question' && s.q) {
       if (s.q.answered) {
-        app.innerHTML = head() + '<div class="center"><div class="big-emoji">✅</div><h1>Antwort gesendet!</h1>' +
+        var rc = document.getElementById('revcount');
+        if (rc && rc.getAttribute('data-n') === String(s.num) && !s.paused) {   // nur Zähler aktualisieren, Halten nicht abbrechen
+          rc.textContent = (s.q.done || 1) + ' von ' + s.players + ' haben geantwortet';
+          return;
+        }
+        app.innerHTML = head() + revealBtn(s) + '<div class="center"><div class="big-emoji">✅</div><h1>Antwort gesendet!</h1>' +
           '<div class="muted">Mal sehen, ob\'s stimmt …<br>Aufgedeckt wird, sobald alle geantwortet haben oder die Zeit um ist.</div></div>';
+        bindReveal();
         return;
       }
       if (s.q.kind === 'year') return renderYear();

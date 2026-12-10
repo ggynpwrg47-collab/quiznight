@@ -582,3 +582,20 @@ body.home p { color: var(--muted); font-size: 18px; line-height: 1.5; }
   animation-fill-mode: forwards;
 }
 @keyframes nextFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Auflösen: gedrückt halten */
+.next-top.hold { border-color: var(--card-strong); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.next-top.hold .lbl { font-size: 16px; }
+.next-top.holding .fill {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background: rgba(255, 210, 90, 0.45);
+  transform-origin: left;
+  animation-name: nextFill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
