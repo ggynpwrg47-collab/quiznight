@@ -27,9 +27,10 @@ Alle Geräte am besten im **selben WLAN**.
 🤓 Unnützes Wissen · ⚽ Sport · 📺 Serien & TV · 🍕 Essen & Trinken · 🌍 Geografie & Reisen ·
 📼 80er, 90er & 2000er · 🐾 Tierwelt · 🎮 Videospiele · 📚 Bücher & Märchen · 🇩🇪 Typisch Deutsch ·
 🏛️ Politik · 🩺 Gesundheit & Körper · 🤪 Wortwitze · 🚗 Autos ·
-🖖 Nerdwissen · 🎎 Andere Länder – andere Sitten · 💻 IT-Fachwissen
+🖖 Nerdwissen · 🎎 Andere Länder – andere Sitten · 💻 IT-Fachwissen ·
+🔎 Nischenwissen · 🎄 Weihnachten
 
-Zusammen rund 1.330 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
+Zusammen rund 1.420 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
 
 ## Fragetypen
 
