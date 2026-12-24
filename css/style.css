@@ -665,3 +665,6 @@ body.home p { color: var(--muted); font-size: 18px; line-height: 1.5; }
 .lobby-main .player-grid.dense2 { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.4em; }
 .lobby-main .player-grid.dense .pslot, .lobby-main .player-grid.dense2 .pslot { min-height: 3.8em; font-size: 0.68em; }
 .lobby-main .player-grid.dense .pslot .av, .lobby-main .player-grid.dense2 .pslot .av { font-size: 2em; }
+/* Kategorien wieder als Chips in natürlicher Breite (nur so breit wie nötig) */
+.lobby-main .cats { display: flex; flex-wrap: wrap; gap: 0.35em; }
+.lobby-main .cats .cat { font-size: 0.82em; padding: 0.2em 0.65em; border-radius: 2em; overflow: visible; text-overflow: clip; }
