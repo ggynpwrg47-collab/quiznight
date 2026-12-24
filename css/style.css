@@ -599,3 +599,6 @@ body.home p { color: var(--muted); font-size: 18px; line-height: 1.5; }
   animation-timing-function: linear;
   animation-fill-mode: forwards;
 }
+
+/* TV-Lobby: welche Verbindungswege sind bereit */
+.netstat { margin-top: 0.8em; color: var(--muted); font-size: 0.8em; opacity: 0.7; }

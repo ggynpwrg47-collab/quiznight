@@ -120,7 +120,7 @@
 
   function showErr(t) { document.getElementById('err').textContent = t; }
 
-  var CONNECT_TIMEOUT_MS = 12000;
+  var CONNECT_TIMEOUT_MS = 35000;   // direkter Weg + Ausweichweg über Relay-Server
 
   function browserInfo() {
     var ua = navigator.userAgent;
@@ -144,7 +144,9 @@
     state = null;
 
     function progress() {
-      var text = stage === 'start' ? 'Suche Vermittlungsdienst …' : 'Verbinde mit dem Fernseher …';
+      var text = stage === 'start' ? 'Suche Vermittlungsdienst …'
+        : stage === 'relay' ? 'Direktverbindung klappt nicht – versuche den Ausweichweg …'
+        : 'Verbinde mit dem Fernseher …';
       showOverlay('<div class="big-emoji">📡</div><h2>Raum ' + esc(me.code) + '</h2>' +
         '<div class="muted">' + text + (retry ? '<br>(zweiter Versuch)' : '') + '</div>' +
         '<button class="btn ghost" id="abort">Abbrechen</button>');
@@ -160,7 +162,7 @@
       if (!current()) return;
       connectAttempt++;
       if (link) { link.close(); link = null; }
-      if (!retry && (reason === 'timeout' || reason === 'error')) return connect(true);  // einmal still neu versuchen
+      if (!retry && (reason === 'timeout' || reason === 'error' || reason === 'relay')) return connect(true);  // einmal still neu versuchen
       var generic = reason === 'timeout' || reason === 'error' || reason === 'closed';
       showConnectHelp(generic ? stage : reason, detail || (reason !== 'timeout' ? reason : ''));
     }
@@ -168,21 +170,24 @@
     progress();
     setTimeout(function () { if (current() && !state) giveUp('timeout'); }, CONNECT_TIMEOUT_MS);
 
+    var relayFirst = !retry && store.get('via') === 'relay';
     link = Net.join(me.code, {
       onStage: function (st) {
         if (!current()) return;
         stage = st;
-        if (st === 'server') progress();
+        if (st === 'server' || st === 'relay') progress();
       },
       onOpen: function () {
         if (!current()) return;
         opened = true;
+        if (link && link.via) store.set('via', link.via());   // beim nächsten Mal gleich den Weg nehmen, der geklappt hat
         send({ t: 'join', pid: pid, name: me.name, avatar: me.avatar });
       },
       onData: function (msg) { if (current()) onState(msg); },
       onClose: function (reason, detail) {
         if (!current()) return;
         link = null;
+        if (reason === 'not-found' && relayFirst) { connectAttempt++; return connect(true); }   // dann doch erst direkt probieren
         if (reason === 'not-found') { connectAttempt++; hideOverlay(); renderJoin('Raum ' + me.code + ' nicht gefunden. Läuft das Quiz auf dem TV? Code richtig?'); return; }
         if (!opened && !joined) return giveUp(reason, detail);
         showOverlay('<div class="big-emoji">🔌</div><h2>Verbindung getrennt</h2>' +
@@ -191,7 +196,7 @@
         document.getElementById('re').onclick = function () { connect(); };
         document.getElementById('leave').onclick = function () { hideOverlay(); renderJoin(); };
       }
-    });
+    }, { relayFirst: relayFirst });
   }
 
   var HELP = {
@@ -204,6 +209,11 @@
        'Kein Gast-WLAN: Dort können sich Geräte oft nicht gegenseitig sehen.',
        'Seite in Chrome öffnen statt im Browser der QR-Scanner-App (Adresse kopieren und in Chrome einfügen).',
        'VPN ausschalten.']],
+    relay: ['Kein Weg zum Fernseher gefunden',
+      ['Weder die Direktverbindung noch der Ausweichweg über das Internet hat geklappt.',
+       'Ist das Handy online? Eine andere Webseite öffnen und prüfen.',
+       'VPN, Werbeblocker oder „Privates DNS“ (Android-Einstellungen → Netzwerk) kurz ausschalten.',
+       'Seite in Chrome öffnen statt im Browser der QR-Scanner-App.']],
     tv: ['Der Fernseher antwortet nicht',
       ['Stimmt der Raum-Code?', 'Die Seite auf dem Fernseher neu laden und den neuen Code eingeben.']],
     lib: ['Dieser Browser ist zu alt', ['Die Seite in einem aktuellen Chrome öffnen oder den Browser aktualisieren.']],

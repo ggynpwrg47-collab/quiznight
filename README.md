@@ -52,6 +52,12 @@ ist die **erste Antwort immer die richtige**, die Reihenfolge wird im Spiel gemi
 - Reines HTML/CSS/JavaScript, kein Build-Schritt
 - Verbindung TV ↔ Handys per **WebRTC** ([PeerJS](https://peerjs.com)). Der kostenlose
   PeerJS-Dienst vermittelt nur den ersten Kontakt, danach laufen die Daten direkt zwischen den Geräten.
+- **Ausweichweg:** Klappt die Direktverbindung auf einem Handy nicht (manche Android-Geräte,
+  In-App-Browser, Gast-WLAN, VPN), wechselt es nach spätestens 8 Sekunden automatisch auf einen
+  öffentlichen MQTT-Relay-Server (HiveMQ bzw. EMQX, per [Paho](https://www.eclipse.org/paho/)).
+  Der Fernseher hört immer auf beiden Wegen mit. Über das Relay laufen Spielnachrichten
+  (Namen, Antworten) unverschlüsselt über einen fremden Server – für einen Quizabend unkritisch.
+  Mit `?relay` in der Handy-Adresse wird der Ausweichweg sofort genutzt.
 - QR-Code: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator)
 - Beide Bibliotheken liegen in `vendor/` (MIT-Lizenz)
 

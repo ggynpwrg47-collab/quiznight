@@ -85,14 +85,15 @@
     phase = 'connecting';
     render();
     if (!Net.isLocal()) {
-      if (typeof Peer === 'undefined') return fail('lib');
-      if (!window.RTCPeerConnection && !window.webkitRTCPeerConnection) return fail('webrtc');
+      // Ohne WebRTC geht es notfalls über den Ausweichweg (Relay)
+      if (!Net.hasRtc() && !Net.hasRelay()) return fail(typeof Peer === 'undefined' ? 'lib' : 'webrtc');
     }
     setTimeout(function () { if (phase === 'connecting') fail('timeout'); }, CONNECT_TIMEOUT_MS);
     code = Net.makeCode();
     net = Net.host(code, {
       onOpen: function () {
         if (phase === 'connecting') { phase = 'lobby'; render(); }
+        setTimeout(function () { if (phase === 'lobby') render(); }, 5000);   // Verbindungsstatus aktualisieren
       },
       onError: function (err) {
         var type = err && err.type;
@@ -545,7 +546,8 @@
       '<div class="code-label">Raum-Code</div><div class="code">' + code + '</div></div>' +
       '<div><h1 class="logo">Quiznight</h1><div class="cats">' + cats + '</div>' +
       '<div class="player-grid">' + slots + '</div>' +
-      '<div class="hint">' + hint + '</div></div>' +
+      '<div class="hint">' + hint + '</div>' +
+      (net && net.status ? '<div class="netstat">📶 ' + esc(net.status()) + '</div>' : '') + '</div>' +
       '</div>';
   }
 
