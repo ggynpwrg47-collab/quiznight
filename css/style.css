@@ -602,3 +602,7 @@ body.home p { color: var(--muted); font-size: 18px; line-height: 1.5; }
 
 /* TV-Lobby: welche Verbindungswege sind bereit */
 .netstat { margin-top: 0.8em; color: var(--muted); font-size: 0.8em; opacity: 0.7; }
+
+/* TV: Raum-Code oben während des Spiels */
+.tv .roomcode { background: var(--card); border-radius: 1em; padding: 0.2em 0.9em; color: var(--muted); }
+.tv .roomcode b { color: var(--gold); letter-spacing: 0.12em; font-size: 1.15em; }

@@ -152,6 +152,15 @@
       if (!pid) return;
       var p = getPlayer(pid);
       if (!p) {
+        // Rausgeflogen und mit neuem Gerät/Tab zurück? Gleicher Name → alten Platz samt Punkten übernehmen
+        var lname = name.toLowerCase();
+        p = players.filter(function (x) { return !x.connId && String(x.name).toLowerCase() === lname; })[0] || null;
+        if (p) {
+          if (vipId === p.id) vipId = pid;
+          p.id = pid;
+        }
+      }
+      if (!p) {
         if (players.length >= MAX_PLAYERS) {
           net.send(cid, { t: 'full' });
           return;
@@ -448,7 +457,10 @@
   /* ------------------------------------------------------------ Darstellung */
   function topbar(right) {
     var ctrl = inGame() ? ' <button class="icon-btn" id="pauseBtn" title="Pause (P)">⏸</button>' : '';
-    return '<div class="topbar"><span class="logo">Quiznight</span><span>' + (right || '') + ctrl +
+    // Raum-Code im Spiel immer sichtbar – falls ein Handy rausfliegt und neu beitreten muss
+    var room = code && phase !== 'lobby' && phase !== 'connecting' && phase !== 'error'
+      ? '<span class="roomcode">📱 Raum <b>' + code + '</b></span>' : '';
+    return '<div class="topbar"><span class="logo">Quiznight</span>' + room + '<span>' + (right || '') + ctrl +
       ' <button class="icon-btn" id="mute" title="Ton an/aus">' + (Sound.isOn() ? '🔊' : '🔇') + '</button></span></div>';
   }
 
