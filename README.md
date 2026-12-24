@@ -28,9 +28,10 @@ Alle Geräte am besten im **selben WLAN**.
 📼 80er, 90er & 2000er · 🐾 Tierwelt · 🎮 Videospiele · 📚 Bücher & Märchen · 🇩🇪 Typisch Deutsch ·
 🏛️ Politik · 🩺 Gesundheit & Körper · 🤪 Wortwitze · 🚗 Autos ·
 🖖 Nerdwissen · 🎎 Andere Länder – andere Sitten · 💻 IT-Fachwissen ·
-🔎 Nischenwissen · 🎄 Weihnachten · ⚡ Harry Potter
+🔎 Nischenwissen · 🎄 Weihnachten · ⚡ Harry Potter · 🏷️ Marken & Produkte · 💬 Sprache & Redewendungen ·
+🎨 Kunst & Design · 🐉 Sagen & Mythologie · 👗 Mode & Kleidung · 🧺 Haushalt · 🔨 Handwerk & Werkzeuge · 🔤 Abkürzungen
 
-Zusammen rund 1.480 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
+Zusammen rund 1.800 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
 
 ## Fragetypen
 
