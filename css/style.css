@@ -640,3 +640,28 @@ body.home p { color: var(--muted); font-size: 18px; line-height: 1.5; }
 .qflag { text-align: center; margin: 6px 0; line-height: 0; }
 .qflag .flag { height: 70px; width: auto; border-radius: 4px; outline: 1px solid rgba(255, 255, 255, 0.3); }
 .cat-grid.ro span { background: var(--card-strong); border-radius: 12px; padding: 9px 6px; text-align: center; font-weight: 700; font-size: 14px; }
+
+/* Lobby kompakt: kleiner QR-Code, alle Kategorien im Raster */
+.lobby { grid-template-columns: minmax(0, 0.62fr) minmax(0, 2.4fr); gap: 2.5vw; align-items: start; padding-top: 1vh; min-height: 0; }
+.join-box { padding: 1.1em 0.8em; }
+.join-box .qr svg, .join-box .qr img { width: 11vw; height: 11vw; }
+.join-box .url { font-size: 0.7em; }
+.join-box .code { font-size: 3em; letter-spacing: 0.1em; }
+.lobby-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.lobby-main h1 { font-size: 2.2em; margin: 0; }
+.lobby-main .cat-count { color: var(--muted); font-size: 0.8em; margin: 0.2em 0 0.4em; }
+.lobby-main .cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.3em; margin-bottom: 0.8em; }
+.lobby-main .cats .cat { font-size: 0.72em; padding: 0.25em 0.6em; border-radius: 0.6em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.35; }
+.lobby-main .cats .cat.on { opacity: 1; background: var(--card-strong); box-shadow: inset 0 0 0 2px var(--gold); }
+.lobby-main .hint { margin-top: 0.8em; font-size: 0.95em; }
+.cat-grid.ro span { opacity: 0.35; background: var(--card); }
+.cat-grid.ro span.sel { opacity: 1; background: var(--card-strong); outline: 2px solid var(--gold); }
+.lobby-main .cat-count { font-size: 1em; margin-top: 0; }
+.lobby-main .cats .cat { opacity: 0.5; }
+.lobby-main .player-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6em; }
+.lobby-main .player-grid .pslot { min-height: 5.5em; padding: 0.4em 0.2em; }
+.lobby-main .player-grid .pslot .av { font-size: 2.4em; }
+.lobby-main .player-grid.dense { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.lobby-main .player-grid.dense2 { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.4em; }
+.lobby-main .player-grid.dense .pslot, .lobby-main .player-grid.dense2 .pslot { min-height: 3.8em; font-size: 0.68em; }
+.lobby-main .player-grid.dense .pslot .av, .lobby-main .player-grid.dense2 .pslot .av { font-size: 2em; }

@@ -541,12 +541,11 @@
     }).join('') + '<div class="pslot empty"><div class="av">＋</div></div>';
     var density = players.length >= 15 ? ' dense2' : players.length >= 8 ? ' dense' : '';
     // Kategorien: nur die gewählten, bei vielen zusammengefasst
-    var chosen = packs.filter(function (pk) { return selectedCats.indexOf(pk.id) >= 0; });
-    var SHOW = 10;
-    var cats = !chosen.length ? '<span class="cat">Noch keine Kategorie gewählt</span>'
-      : chosen.length === packs.length ? '<span class="cat on">🎲 Alle ' + packs.length + ' Kategorien</span>'
-      : chosen.slice(0, SHOW).map(function (pk) { return '<span class="cat on">' + pk.icon + ' ' + esc(pk.title) + '</span>'; }).join('') +
-        (chosen.length > SHOW ? '<span class="cat on">+ ' + (chosen.length - SHOW) + ' weitere</span>' : '');
+    // Alle Kategorien zeigen, die gewählten hervorgehoben – damit alle mitreden können
+    var cats = packs.map(function (pk) {
+      return '<span class="cat' + (selectedCats.indexOf(pk.id) >= 0 ? ' on' : '') + '">' + pk.icon + ' ' + esc(pk.title) + '</span>';
+    }).join('');
+    var catCount = '<div class="cat-count">' + selectedCats.length + ' von ' + packs.length + ' Kategorien gewählt</div>';
     var hint = players.length
       ? '<b>' + esc(getPlayer(vipId) ? getPlayer(vipId).name : '') + '</b> 👑 wählt die Kategorien und startet das Spiel am Handy.'
       : 'Scannt den QR-Code mit dem Handy, um mitzuspielen.';
@@ -555,7 +554,7 @@
       '<div class="join-box"><div class="qr">' + qr.createSvgTag({ cellSize: 6, margin: 1, scalable: true }) + '</div>' +
       '<div class="url">' + esc(url.replace(/^https?:\/\//, '')) + '</div>' +
       '<div class="code-label">Raum-Code</div><div class="code">' + code + '</div></div>' +
-      '<div><h1 class="logo">Quiznight</h1><div class="cats">' + cats + '</div>' +
+      '<div class="lobby-main">' + catCount + '<div class="cats">' + cats + '</div>' +
       '<div class="player-grid' + density + '">' + slots + '</div>' +
       '<div class="hint">' + hint + '</div>' +
       (net && net.status ? '<div class="netstat">📶 ' + esc(net.status()) + '</div>' : '') + '</div>' +
