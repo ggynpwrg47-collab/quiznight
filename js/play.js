@@ -233,6 +233,7 @@
       tips.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>' +
       '<button class="btn" id="re">Nochmal versuchen</button>' +
       '<button class="btn ghost" id="leave">Zurück</button>' +
+      '<a class="btn ghost" style="text-decoration:none;display:block" href="diag.html?room=' + esc(me.code) + '">🔧 Verbindungsdiagnose</a>' +
       '<div class="muted" style="font-size:12px">Technische Info: ' + esc(browserInfo()) + ' · ' + esc(key) +
       (detail ? ' · ' + esc(detail) : '') + '</div>');
     document.getElementById('re').onclick = function () { connect(); };

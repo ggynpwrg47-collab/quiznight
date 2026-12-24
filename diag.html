@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiznight – Verbindungsdiagnose</title>
+<meta name="theme-color" content="#1a1240">
+<link rel="stylesheet" href="css/style.css?v=18">
+<style>
+  .diag { max-width: 560px; margin: 0 auto; padding: 16px; }
+  .diag h1 { font-size: 26px; margin: 4px 0 8px; }
+  .diag .row { display: flex; gap: 10px; padding: 8px 10px; margin: 6px 0; background: var(--card); border-radius: 10px; font-size: 15px; }
+  .diag .row .ic { width: 22px; text-align: center; }
+  .diag .row small { display: block; color: var(--muted); word-break: break-all; }
+  .diag textarea { width: 100%; height: 170px; font-size: 12px; border-radius: 10px; padding: 8px; background: #0d0920; color: #fff; border: 1px solid var(--card-strong); }
+  .diag input { width: 100%; padding: 12px; border-radius: 10px; font-size: 18px; text-transform: uppercase; }
+  .diag .btn { margin-top: 10px; }
+</style>
+</head>
+<body class="phone">
+<div class="stars"></div>
+<div class="diag">
+  <h1>🔧 Verbindungsdiagnose</h1>
+  <div class="muted">Prüft Schritt für Schritt, ob dieses Gerät den Fernseher erreichen kann. Optional den Raum-Code vom Fernseher eintragen.</div>
+  <p><input id="code" maxlength="4" placeholder="Raum-Code (optional)"></p>
+  <button class="btn" id="run">Diagnose starten</button>
+  <div id="out"></div>
+  <div id="copywrap" style="display:none">
+    <p class="muted">Diesen Text bitte komplett kopieren und schicken:</p>
+    <textarea id="txt" readonly></textarea>
+    <button class="btn ghost" id="copy">Text kopieren</button>
+  </div>
+</div>
+<script src="vendor/peerjs.min.js?v=18"></script>
+<script src="vendor/paho-mqtt.min.js?v=18"></script>
+<script src="js/net.js?v=18"></script>
+<script>
+(function () {
+  var VERSION = 'v18';
+  var out = document.getElementById('out');
+  var lines = [];
+  var m = location.search.match(/[?&]room=([A-Za-z]{4})/);
+  if (m) document.getElementById('code').value = m[1].toUpperCase();
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function row(title) {
+    var el = document.createElement('div');
+    el.className = 'row';
+    el.innerHTML = '<span class="ic">⏳</span><span>' + esc(title) + '<small></small></span>';
+    out.appendChild(el);
+    return function (ok, detail) {
+      el.querySelector('.ic').textContent = ok === true ? '✅' : ok === false ? '❌' : 'ℹ️';
+      el.querySelector('small').textContent = detail || '';
+      lines.push((ok === true ? 'OK  ' : ok === false ? 'FEHLER ' : 'INFO ') + title + (detail ? ': ' + detail : ''));
+    };
+  }
+  function withTimeout(ms, fn, done) {
+    var fin = false, t0 = Date.now();
+    var t = setTimeout(function () { if (!fin) { fin = true; done(false, 'keine Antwort nach ' + ms / 1000 + ' s'); } }, ms);
+    fn(function (ok, detail) {
+      if (fin) return;
+      fin = true;
+      clearTimeout(t);
+      done(ok, (detail ? detail + ' · ' : '') + (Date.now() - t0) + ' ms');
+    });
+  }
+
+  var steps = [];
+
+  // 1. Gerät
+  steps.push(function (next) {
+    var r = row('Gerät & Browser');
+    var ua = navigator.userAgent;
+    var webview = /; wv\)/.test(ua);
+    r(webview ? false : null, (webview ? 'IN-APP-BROWSER (z. B. QR-Scanner) – bitte in Chrome öffnen! · ' : '') + ua);
+    var r2 = row('Quiznight-Version');
+    r2(null, VERSION + ' · Direkt möglich: ' + (Net.hasRtc() ? 'ja' : 'nein') + ' · Ausweichweg möglich: ' + (Net.hasRelay() ? 'ja' : 'nein'));
+    next();
+  });
+
+  // 2. PeerJS-Vermittlungsdienst per HTTP
+  steps.push(function (next) {
+    var r = row('Vermittlungsdienst erreichbar (0.peerjs.com)');
+    withTimeout(8000, function (cb) {
+      try {
+        var x = new XMLHttpRequest();
+        x.open('GET', 'https://0.peerjs.com/peerjs/id?ts=' + Date.now());
+        x.onload = function () { cb(x.status === 200, 'HTTP ' + x.status); };
+        x.onerror = function () { cb(false, 'Netzwerkfehler (blockiert? Privates DNS / Werbeblocker / VPN?)'); };
+        x.send();
+      } catch (e) { cb(false, String(e)); }
+    }, function (ok, d) { r(ok, d); next(); });
+  });
+
+  // 3. PeerJS-Anmeldung
+  steps.push(function (next) {
+    var r = row('Anmeldung beim Vermittlungsdienst');
+    if (!Net.hasRtc()) { r(false, 'kein WebRTC in diesem Browser'); return next(); }
+    var p;
+    withTimeout(10000, function (cb) {
+      try {
+        p = new Peer({ debug: 0 });
+        p.on('open', function (id) { cb(true, 'ID ' + id); });
+        p.on('error', function (e) { cb(false, e && (e.type + ' ' + (e.message || ''))); });
+      } catch (e) { cb(false, String(e)); }
+    }, function (ok, d) { r(ok, d); try { p.destroy(); } catch (e) {} next(); });
+  });
+
+  // 4. WebRTC: welche Verbindungswege findet das Gerät?
+  steps.push(function (next) {
+    var r = row('WebRTC-Netzwerkwege (STUN/TURN)');
+    var RTC = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+    if (!RTC) { r(false, 'kein RTCPeerConnection'); return next(); }
+    var types = {};
+    var pc;
+    withTimeout(9000, function (cb) {
+      try {
+        pc = new RTC({ iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'turn:eu-0.turn.peerjs.com:3478', username: 'peerjs', credential: 'peerjsp' }
+        ] });
+        pc.createDataChannel('t');
+        pc.onicecandidate = function (e) {
+          if (!e.candidate) {
+            var ok = !!(types.srflx || types.relay);
+            return cb(ok, 'gefunden: ' + (Object.keys(types).join(', ') || 'nichts') + (types.relay ? '' : ' (kein TURN-Relay)'));
+          }
+          var mm = / typ (\w+)/.exec(e.candidate.candidate);
+          if (mm) types[mm[1]] = (types[mm[1]] || 0) + 1;
+        };
+        pc.createOffer().then(function (o) { return pc.setLocalDescription(o); })
+          .catch(function (e) { cb(false, String(e)); });
+      } catch (e) { cb(false, String(e)); }
+    }, function (ok, d) {
+      if (!ok && /keine Antwort/.test(d)) d = 'nur teilweise: ' + (Object.keys(types).join(', ') || 'nichts') + ' · ' + d;
+      r(ok, d); try { pc.close(); } catch (e) {} next();
+    });
+  });
+
+  // 5. Ausweichweg: Relay-Server
+  var relayList = [
+    { host: 'broker.hivemq.com', port: 8884, path: '/mqtt' },
+    { host: 'broker.emqx.io', port: 8084, path: '/mqtt' }
+  ];
+  relayList.forEach(function (b) {
+    steps.push(function (next) {
+      var r = row('Ausweichweg ' + b.host);
+      if (!Net.hasRelay()) { r(false, 'Bibliothek nicht geladen'); return next(); }
+      var c;
+      withTimeout(9000, function (cb) {
+        try {
+          c = new Paho.Client(b.host, b.port, b.path, 'qn-diag-' + Math.random().toString(36).slice(2, 9));
+          c.connect({ useSSL: true, timeout: 8, onSuccess: function () { cb(true); }, onFailure: function (e) { cb(false, e && e.errorMessage); } });
+        } catch (e) { cb(false, String(e)); }
+      }, function (ok, d) { r(ok, d); try { c.disconnect(); } catch (e) {} next(); });
+    });
+  });
+
+  // 6. Echter Verbindungsversuch zum Raum
+  steps.push(function (next) {
+    var code = document.getElementById('code').value.trim().toUpperCase();
+    if (!/^[A-Z]{4}$/.test(code)) { row('Verbindung zum Raum')(null, 'übersprungen (kein Raum-Code)'); return next(); }
+    var r = row('Verbindung zum Raum ' + code);
+    var seen = [], link;
+    withTimeout(35000, function (cb) {
+      link = Net.join(code, {
+        onStage: function (s) { seen.push(s); },
+        onOpen: function () { cb(true, 'über ' + link.via() + ' · Schritte: ' + seen.join(' → ')); },
+        onData: function () {},
+        onClose: function (reason, detail) { cb(false, reason + (detail ? ' (' + detail + ')' : '') + ' · Schritte: ' + (seen.join(' → ') || '–')); }
+      });
+    }, function (ok, d) { r(ok, d); try { link.close(); } catch (e) {} next(); });
+  });
+
+  function run() {
+    out.innerHTML = '';
+    lines = ['Quiznight-Diagnose ' + new Date().toISOString()];
+    document.getElementById('copywrap').style.display = 'none';
+    document.getElementById('run').disabled = true;
+    var i = 0;
+    (function go() {
+      if (i >= steps.length) {
+        document.getElementById('run').disabled = false;
+        document.getElementById('txt').value = lines.join('\n');
+        document.getElementById('copywrap').style.display = '';
+        return;
+      }
+      steps[i++](go);
+    })();
+  }
+  document.getElementById('run').onclick = run;
+  document.getElementById('copy').onclick = function () {
+    var t = document.getElementById('txt');
+    t.select();
+    try { document.execCommand('copy'); this.textContent = 'Kopiert ✔'; } catch (e) {}
+  };
+})();
+</script>
+</body>
+</html>
