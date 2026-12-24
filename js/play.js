@@ -24,7 +24,7 @@
   var link = null;
   var state = null;
   var joined = false;
-  var gameLength = 15;
+  var gameLength = Math.max(5, Math.min(25, +store.get('len') || 15));   // Fragen pro Runde, 5 bis 25
   var connectAttempt = 0;
   var editing = false;
   var nextShownAt = 0, nextKey = '';   // Weiter-Button erst nach kurzer Sperre aktiv
@@ -327,7 +327,8 @@
     if (!t) return catLine(s);
     return catLine(s) + '<div class="qprompt">' + esc(t.prompt) + '</div>' +
       (t.emoji ? '<div class="qemoji">' + esc(t.emoji) + '</div>' : '') +
-      (t.quote ? '<div class="qquote">' + esc(t.quote) + '</div>' : '');
+      (t.quote ? '<div class="qquote">' + esc(t.quote) + '</div>' : '') +
+      (t.flag && typeof Flags !== 'undefined' ? '<div class="qflag">' + Flags.svg(t.flag) + '</div>' : '');
   }
 
   // Weiter-Button für die Spielleitung: oben (weg von den Antwortfeldern) und erst nach kurzer Sperre tippbar.
@@ -395,6 +396,12 @@
     b.oncontextmenu = function () { return false; };
   }
 
+  function setLength(n) {
+    gameLength = Math.max(5, Math.min(25, n));
+    store.set('len', gameLength);
+    render();
+  }
+
   function renderScreen() {
     var s = state;
     if (s.phase === 'lobby') {
@@ -404,12 +411,18 @@
           '<div class="cat-grid">' + s.catsAll.map(function (c) {
             return '<button data-c="' + c.id + '"' + (s.cats.indexOf(c.id) >= 0 ? ' class="sel"' : '') + '>' + c.icon + ' ' + esc(c.title) + '</button>';
           }).join('') + '</div>'
-        : '<div class="muted">Kategorien: ' + s.catsAll.filter(function (c) { return s.cats.indexOf(c.id) >= 0; })
-            .map(function (c) { return c.icon + ' ' + esc(c.title); }).join(', ') + (s.cats.length ? '' : 'noch keine ausgewählt') + '</div>';
+        // Mitspieler sehen die komplette Auswahl hier (der TV fasst bei vielen Kategorien zusammen)
+        : '<div class="cat-head"><span class="muted">Gewählte Kategorien (' + s.cats.length + '/' + s.catsAll.length + ')</span></div>' +
+          (s.cats.length
+            ? '<div class="cat-grid ro">' + s.catsAll.filter(function (c) { return s.cats.indexOf(c.id) >= 0; })
+                .map(function (c) { return '<span>' + c.icon + ' ' + esc(c.title) + '</span>'; }).join('') + '</div>'
+            : '<div class="muted">Noch keine ausgewählt – die Spielleitung wählt gerade.</div>');
       var ctrl = s.vip
         ? '<div class="muted">Du bist die Spielleitung 👑<br>Wie lang soll die Runde sein?</div>' +
-          '<div class="seg">' + [10, 15, 20].map(function (n) {
-            return '<button data-n="' + n + '"' + (n === gameLength ? ' class="sel"' : '') + '>' + n + ' Fragen</button>';
+          '<div class="stepper"><button data-d="-1" aria-label="weniger">−</button>' +
+          '<span><b id="glen">' + gameLength + '</b> Fragen</span><button data-d="1" aria-label="mehr">＋</button></div>' +
+          '<div class="seg">' + [5, 10, 15, 20, 25].map(function (n) {
+            return '<button data-n="' + n + '"' + (n === gameLength ? ' class="sel"' : '') + '>' + n + '</button>';
           }).join('') + '</div>' +
           (s.cats.length
             ? '<button class="btn" id="start">Spiel starten (' + s.players + ' Spieler)</button>'
@@ -439,7 +452,11 @@
       }
       var seg = app.querySelectorAll('.seg button');
       for (var i = 0; i < seg.length; i++) {
-        seg[i].onclick = function () { gameLength = +this.getAttribute('data-n'); render(); };
+        seg[i].onclick = function () { setLength(+this.getAttribute('data-n')); };
+      }
+      var stp = app.querySelectorAll('.stepper button');
+      for (var j = 0; j < stp.length; j++) {
+        stp[j].onclick = function () { setLength(gameLength + +this.getAttribute('data-d')); };
       }
       var st = document.getElementById('start');
       if (st) st.onclick = function () { send({ t: 'start', count: gameLength }); };

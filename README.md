@@ -8,7 +8,7 @@ Läuft komplett im Browser, ohne eigenen Server und ohne App-Installation.
 1. Auf dem **Fernseher** (Smart-TV-Browser, Fire TV, Laptop per HDMI oder Chromecast-Tab)
    `https://<github-name>.github.io/quiznight/tv.html` öffnen.
 2. Mit den **Handys** den QR-Code scannen (oder `…/play.html` öffnen und den Raum-Code eingeben).
-3. Wer zuerst beitritt, ist die **Spielleitung 👑**: wählt die Kategorien und die Länge (10/15/20 Fragen) und startet die Runde.
+3. Wer zuerst beitritt, ist die **Spielleitung 👑**: wählt die Kategorien und die Länge (5 bis 25 Fragen) und startet die Runde. Mitspielen können beliebig viele.
 
 **Pause:** Jede Person kann am Handy mit ⏸ pausieren (der Countdown stoppt). In der Pause kann die Spielleitung
 **zurück zum Menü**: Die Runde endet, alle Spieler bleiben im Raum.
@@ -29,9 +29,10 @@ Alle Geräte am besten im **selben WLAN**.
 🏛️ Politik · 🩺 Gesundheit & Körper · 🤪 Wortwitze · 🚗 Autos ·
 🖖 Nerdwissen · 🎎 Andere Länder – andere Sitten · 💻 IT-Fachwissen ·
 🔎 Nischenwissen · 🎄 Weihnachten · ⚡ Harry Potter · 🏷️ Marken & Produkte · 💬 Sprache & Redewendungen ·
-🎨 Kunst & Design · 🐉 Sagen & Mythologie · 👗 Mode & Kleidung · 🧺 Haushalt · 🔨 Handwerk & Werkzeuge · 🔤 Abkürzungen
+🎨 Kunst & Design · 🐉 Sagen & Mythologie · 👗 Mode & Kleidung · 🧺 Haushalt · 🔨 Handwerk & Werkzeuge · 🔤 Abkürzungen ·
+📺 Medien · 🏰 Geschichte · ☕ Kaffee · 🏳️ Spaß mit Flaggen · 💡 Erfindungen & Entdeckungen · 🌱 Pflanzen & Garten
 
-Zusammen rund 1.800 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
+Zusammen rund 2.080 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
 
 ## Fragetypen
 

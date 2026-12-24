@@ -1,7 +1,7 @@
 /* Quiznight – TV (Spielleitung). Hier läuft das komplette Spiel, die Handys
  * schicken nur Eingaben und bekommen ihren aktuellen Bildschirm-Zustand. */
 (function () {
-  var MAX_PLAYERS = 8;
+  var MIN_Q = 5, MAX_Q = 25;   // Rundenlänge, frei wählbar am Handy
   var Q_TIME = 20;        // Sekunden pro Frage
   var YEAR_TIME = 25;     // Sekunden pro Schätzfrage
   var YEAR_MIN = 1850;
@@ -9,7 +9,7 @@
   var SCORES_MS = 6000;   // Zwischenstand anzeigen
   var COLORS = ['#ff5d73', '#ffd166', '#2ec4b6', '#9d8cff', '#4cc9f0', '#f15bb5', '#9ef01a', '#ff8c42'];
   var SHAPES = ['▲', '◆', '●', '■'];
-  var KIND = { mc: 'Wissen', emoji: 'Emoji-Rätsel', quote: 'Zitat', year: 'Schätzfrage' };
+  var KIND = { mc: 'Wissen', emoji: 'Emoji-Rätsel', quote: 'Zitat', year: 'Schätzfrage', flag: 'Flaggen-Rätsel' };
 
   var app = document.getElementById('app');
   var packs = QUESTION_PACKS;
@@ -161,10 +161,6 @@
         }
       }
       if (!p) {
-        if (players.length >= MAX_PLAYERS) {
-          net.send(cid, { t: 'full' });
-          return;
-        }
         p = { id: pid, score: 0, answer: null, color: COLORS[players.length % COLORS.length], fresh: true };
         players.push(p);
         Sound.join();
@@ -189,7 +185,8 @@
       selectedCats = cats;   // auch leer erlaubt – dann kann nur nicht gestartet werden
       broadcast(); render();
     } else if (msg.t === 'start' && isVip && phase === 'lobby') {
-      var n = [10, 15, 20].indexOf(msg.count) >= 0 ? msg.count : 15;
+      var n = Math.round(+msg.count) || 15;
+      n = Math.max(MIN_Q, Math.min(MAX_Q, n));
       startGame(n);
     } else if (msg.t === 'answer' && phase === 'question' && !paused) {
       submitAnswer(player, msg);
@@ -247,10 +244,11 @@
   /* ------------------------------------------------------------ Fragen auswählen */
   // Aus einer Kategorie m Fragen ziehen, mit gesunder Mischung der Fragetypen
   function pickFromPack(pack, m) {
-    var byKind = { mc: [], emoji: [], quote: [], year: [] };
+    var byKind = { mc: [], emoji: [], quote: [], year: [], flag: [] };
     pack.questions.forEach(function (q, i) { byKind[q.k].push(i); });
     var want = { year: Math.round(m * 0.15), emoji: Math.round(m * 0.2), quote: Math.round(m * 0.1) };
-    want.mc = m - want.year - want.emoji - want.quote;
+    want.flag = byKind.flag.length ? Math.round(m * 0.4) : 0;   // Flaggen-Kategorie: viele Flaggen zeigen
+    want.mc = m - want.year - want.emoji - want.quote - want.flag;
     function key(i) { return pack.id + ':' + i; }
     function ordered(list) {
       // Unbenutzte Fragen zuerst, damit sich in einer Sitzung möglichst nichts wiederholt
@@ -533,21 +531,22 @@
     var qr = qrcode(0, 'M');
     qr.addData(url);
     qr.make();
-    var slots = '';
-    for (var i = 0; i < MAX_PLAYERS; i++) {
-      var p = players[i];
-      if (p) {
-        slots += '<div class="pslot' + (p.fresh ? ' pop' : '') + '" style="border-color:' + p.color + '">' +
-          '<div class="av">' + esc(p.avatar) + '</div><div class="nm">' + esc(p.name) + '</div>' +
-          (p.id === vipId ? '<div class="crown">👑 Spielleitung</div>' : '') + '</div>';
-        p.fresh = false;
-      } else {
-        slots += '<div class="pslot empty"><div class="av">＋</div></div>';
-      }
-    }
-    var cats = packs.map(function (pk) {
-      return '<span class="cat' + (selectedCats.indexOf(pk.id) >= 0 ? ' on' : '') + '">' + pk.icon + ' ' + esc(pk.title) + '</span>';
-    }).join('');
+    // Spielerfelder: nur echte Spieler plus ein freies Feld – beliebig viele, Kacheln werden kleiner
+    var slots = players.map(function (p) {
+      var s = '<div class="pslot' + (p.fresh ? ' pop' : '') + (p.connId ? '' : ' offline') + '" style="border-color:' + p.color + '">' +
+        '<div class="av">' + esc(p.avatar) + '</div><div class="nm">' + esc(p.name) + '</div>' +
+        (p.id === vipId ? '<div class="crown">👑 Spielleitung</div>' : '') + '</div>';
+      p.fresh = false;
+      return s;
+    }).join('') + '<div class="pslot empty"><div class="av">＋</div></div>';
+    var density = players.length >= 15 ? ' dense2' : players.length >= 8 ? ' dense' : '';
+    // Kategorien: nur die gewählten, bei vielen zusammengefasst
+    var chosen = packs.filter(function (pk) { return selectedCats.indexOf(pk.id) >= 0; });
+    var SHOW = 10;
+    var cats = !chosen.length ? '<span class="cat">Noch keine Kategorie gewählt</span>'
+      : chosen.length === packs.length ? '<span class="cat on">🎲 Alle ' + packs.length + ' Kategorien</span>'
+      : chosen.slice(0, SHOW).map(function (pk) { return '<span class="cat on">' + pk.icon + ' ' + esc(pk.title) + '</span>'; }).join('') +
+        (chosen.length > SHOW ? '<span class="cat on">+ ' + (chosen.length - SHOW) + ' weitere</span>' : '');
     var hint = players.length
       ? '<b>' + esc(getPlayer(vipId) ? getPlayer(vipId).name : '') + '</b> 👑 wählt die Kategorien und startet das Spiel am Handy.'
       : 'Scannt den QR-Code mit dem Handy, um mitzuspielen.';
@@ -557,7 +556,7 @@
       '<div class="url">' + esc(url.replace(/^https?:\/\//, '')) + '</div>' +
       '<div class="code-label">Raum-Code</div><div class="code">' + code + '</div></div>' +
       '<div><h1 class="logo">Quiznight</h1><div class="cats">' + cats + '</div>' +
-      '<div class="player-grid">' + slots + '</div>' +
+      '<div class="player-grid' + density + '">' + slots + '</div>' +
       '<div class="hint">' + hint + '</div>' +
       (net && net.status ? '<div class="netstat">📶 ' + esc(net.status()) + '</div>' : '') + '</div>' +
       '</div>';
@@ -567,6 +566,7 @@
     var s = q.src;
     if (q.k === 'emoji') return { prompt: s.p || 'Welcher Film ist das?', emoji: s.e };
     if (q.k === 'quote') return { prompt: s.p || 'Wer sagt das?', quote: s.q };
+    if (q.k === 'flag') return { prompt: s.p || 'Welches Land hat diese Flagge?', flag: s.f };
     if (q.k === 'year') return { prompt: s.film ? 'In welchem Jahr kam „' + s.film + '“ in die Kinos?' : s.q };
     return { prompt: s.q };
   }
@@ -575,6 +575,7 @@
     var s = q.src;
     if (q.k === 'emoji') return '<div class="prompt">' + esc(s.p || 'Welcher Film ist das?') + '</div><div class="emoji">' + esc(s.e) + '</div>';
     if (q.k === 'quote') return '<div class="prompt">' + esc(s.p || 'Wer sagt das?') + '</div><div class="quote">' + esc(s.q) + '</div>';
+    if (q.k === 'flag') return '<div class="prompt">' + esc(s.p || 'Welches Land hat diese Flagge?') + '</div><div class="flagbox">' + Flags.svg(s.f) + '</div>';
     if (q.k === 'year') return s.film ? 'In welchem Jahr kam<br>„' + esc(s.film) + '“<br>in die Kinos?' : esc(s.q);
     return esc(s.q);
   }
@@ -620,7 +621,7 @@
       '<div class="qmeta"><span class="qbadge' + (paused ? '' : ' pop') + '">' + kindLabel(q) + '</span><span>Frage ' + (game.i + 1) + ' / ' + game.qs.length + '</span></div>' +
       '<div class="qtext' + (paused ? '' : ' in') + '">' + questionHtml(q) + '</div>' + opts +
       '<div class="timer"><div id="timebar" style="transform:scaleX(' + (left / (q.duration * 1000)) + ')"></div></div>' +
-      '<div class="answered-row" id="answered">' + chipsHtml() + '</div></div>';
+      '<div class="answered-row' + (connected().length > 8 ? ' many' : '') + '" id="answered">' + chipsHtml() + '</div></div>';
   }
 
   function renderReveal() {
@@ -652,13 +653,14 @@
 
   function renderScores() {
     var rows = ranked().map(function (p, i) {
-      return '<div class="row" style="animation-delay:' + (i * 0.08) + 's;border-left:0.3em solid ' + p.color + '">' +
+      return '<div class="row" style="animation-delay:' + (Math.min(i, 12) * 0.06) + 's;border-left:0.3em solid ' + p.color + '">' +
         '<span class="pos">' + rankOf(p) + '.</span><span class="av">' + esc(p.avatar) + '</span>' +
         '<span>' + esc(p.name) + '</span><span class="gain">' + (p.lastGain ? '+' + p.lastGain : '') + '</span>' +
         '<span class="pts">' + p.score + '</span></div>';
     }).join('');
+    var n = players.length;
     app.innerHTML = topbar('Frage ' + (game.i + 1) + ' / ' + game.qs.length) +
-      '<div class="board"><h2>Zwischenstand</h2>' + rows + '</div>';
+      '<div class="board' + (n > 16 ? ' cols3' : n > 7 ? ' cols2' : '') + '"><h2>Zwischenstand</h2>' + rows + '</div>';
   }
 
   function renderFinal() {
