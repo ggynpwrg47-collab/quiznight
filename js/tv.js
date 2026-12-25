@@ -9,7 +9,9 @@
   var SCORES_MS = 6000;   // Zwischenstand anzeigen
   var COLORS = ['#ff5d73', '#ffd166', '#2ec4b6', '#9d8cff', '#4cc9f0', '#f15bb5', '#9ef01a', '#ff8c42'];
   var SHAPES = ['▲', '◆', '●', '■'];
-  var KIND = { mc: 'Wissen', emoji: 'Emoji-Rätsel', quote: 'Zitat', year: 'Schätzfrage', flag: 'Flaggen-Rätsel' };
+  var TF_SHAPES = ['✔', '✘'];   // Richtig-oder-Quatsch-Fragen
+  function shapes(q) { return q.k === 'tf' ? TF_SHAPES : SHAPES; }
+  var KIND = { mc: 'Wissen', emoji: 'Emoji-Rätsel', quote: 'Zitat', year: 'Schätzfrage', flag: 'Flaggen-Rätsel', tf: 'Richtig oder Quatsch?' };
 
   var app = document.getElementById('app');
   var packs = QUESTION_PACKS;
@@ -229,7 +231,7 @@
         s.q = { kind: q.k === 'year' ? 'year' : 'mc', answered: p.answer !== null, text: phoneText(q),
           done: connected().filter(function (x) { return x.answer !== null; }).length };
         if (q.k === 'year') { s.q.min = q.y < YEAR_MIN ? 1400 : YEAR_MIN; s.q.max = new Date().getFullYear(); }   // ältere Ereignisse (z. B. Gutenberg) brauchen mehr Spielraum
-        else s.q.options = q.options;
+        else { s.q.options = q.options; if (q.k === 'tf') s.q.tf = true; }
       }
       if (phase === 'reveal' && q) {
         s.res = { correct: !!p.lastCorrect, gain: p.lastGain || 0, solution: q.k === 'year' ? String(q.y) : q.options[q.correct], answered: p.answer !== null };
@@ -244,11 +246,13 @@
   /* ------------------------------------------------------------ Fragen auswählen */
   // Aus einer Kategorie m Fragen ziehen, mit gesunder Mischung der Fragetypen
   function pickFromPack(pack, m) {
-    var byKind = { mc: [], emoji: [], quote: [], year: [], flag: [] };
+    var byKind = { mc: [], emoji: [], quote: [], year: [], flag: [], tf: [] };
     pack.questions.forEach(function (q, i) { byKind[q.k].push(i); });
     var want = { year: Math.round(m * 0.15), emoji: Math.round(m * 0.2), quote: Math.round(m * 0.1) };
     want.flag = byKind.flag.length ? Math.round(m * 0.4) : 0;   // Flaggen-Kategorie: viele Flaggen zeigen
-    want.mc = m - want.year - want.emoji - want.quote - want.flag;
+    want.tf = Math.round(m * byKind.tf.length / pack.questions.length);   // Richtig/Quatsch im Verhältnis zum Anteil in der Kategorie
+    want.mc = m - want.year - want.emoji - want.quote - want.flag - want.tf;
+    if (want.mc < 0) { want.tf += want.mc; want.mc = 0; }
     function key(i) { return pack.id + ':' + i; }
     function ordered(list) {
       // Unbenutzte Fragen zuerst, damit sich in einer Sitzung möglichst nichts wiederholt
@@ -279,6 +283,7 @@
       var src = x.src;
       var q = { k: src.k, src: src, pack: x.pack };
       if (src.k === 'year') { q.y = src.y; }
+      else if (src.k === 'tf') { q.options = ['Richtig', 'Quatsch']; q.correct = src.t ? 0 : 1; }
       else {
         var order = shuffle([0, 1, 2, 3]);
         q.options = order.map(function (j) { return src.a[j]; });
@@ -339,7 +344,7 @@
       p.answer = v;
     } else {
       var c = parseInt(msg.choice, 10);
-      if (!(c >= 0 && c <= 3)) return;
+      if (!(c >= 0 && c < q.options.length)) return;
       p.answer = c;
     }
     p.answerMs = Date.now() - q.startedAt;
@@ -554,7 +559,7 @@
       '<div class="join-box"><div class="qr">' + qr.createSvgTag({ cellSize: 6, margin: 1, scalable: true }) + '</div>' +
       '<div class="url">' + esc(url.replace(/^https?:\/\//, '')) + '</div>' +
       '<div class="code-label">Raum-Code</div><div class="code">' + code + '</div></div>' +
-      '<div class="lobby-main">' + catCount + '<div class="cats">' + cats + '</div>' +
+      '<div class="lobby-main">' + catCount + '<div class="cats' + (packs.length > 45 ? ' many' : '') + '">' + cats + '</div>' +
       '<div class="player-grid' + density + '">' + slots + '</div>' +
       '<div class="hint">' + hint + '</div>' +
       (net && net.status ? '<div class="netstat">📶 ' + esc(net.status()) + '</div>' : '') + '</div>' +
@@ -566,6 +571,7 @@
     if (q.k === 'emoji') return { prompt: s.p || 'Welcher Film ist das?', emoji: s.e };
     if (q.k === 'quote') return { prompt: s.p || 'Wer sagt das?', quote: s.q };
     if (q.k === 'flag') return { prompt: s.p || 'Welches Land hat diese Flagge?', flag: s.f };
+    if (q.k === 'tf') return { prompt: s.q };
     if (q.k === 'year') return { prompt: s.film ? 'In welchem Jahr kam „' + s.film + '“ in die Kinos?' : s.q };
     return { prompt: s.q };
   }
@@ -574,6 +580,7 @@
     var s = q.src;
     if (q.k === 'emoji') return '<div class="prompt">' + esc(s.p || 'Welcher Film ist das?') + '</div><div class="emoji">' + esc(s.e) + '</div>';
     if (q.k === 'quote') return '<div class="prompt">' + esc(s.p || 'Wer sagt das?') + '</div><div class="quote">' + esc(s.q) + '</div>';
+    if (q.k === 'tf') return '<div class="prompt">Richtig oder Quatsch?</div>' + esc(s.q);
     if (q.k === 'flag') return '<div class="prompt">' + esc(s.p || 'Welches Land hat diese Flagge?') + '</div><div class="flagbox">' + Flags.svg(s.f) + '</div>';
     if (q.k === 'year') return s.film ? 'In welchem Jahr kam<br>„' + esc(s.film) + '“<br>in die Kinos?' : esc(s.q);
     return esc(s.q);
@@ -609,8 +616,8 @@
     var left = Math.max(0, (paused ? q.endAt - paused.at : q.endAt - Date.now()));
     var opts = '';
     if (q.k !== 'year') {
-      opts = '<div class="options">' + q.options.map(function (o, i) {
-        return '<div class="opt o' + i + '"><span class="shape">' + SHAPES[i] + '</span>' + esc(o) + '</div>';
+      opts = '<div class="options' + (q.k === 'tf' ? ' tf' : '') + '">' + q.options.map(function (o, i) {
+        return '<div class="opt o' + i + '"><span class="shape">' + shapes(q)[i] + '</span>' + esc(o) + '</div>';
       }).join('') + '</div>';
     } else {
       opts = '<div class="qtext" style="flex:0;font-size:1.4em;color:var(--muted)">📱 Jahr auf dem Handy eingeben – wer am nächsten dran ist, gewinnt!</div>';
@@ -640,11 +647,12 @@
       var opts = q.options.map(function (o, i) {
         var who = players.filter(function (p) { return p.answer === i; }).map(function (p) { return esc(p.avatar); }).join('');
         return '<div class="opt o' + i + (i === q.correct ? ' right' : ' dim') + '"><span class="shape">' +
-          (i === q.correct ? '✔' : SHAPES[i]) + '</span>' + esc(o) + '<span class="who">' + who + '</span></div>';
+          (i === q.correct ? '✔' : shapes(q)[i]) + '</span>' + esc(o) + '<span class="who">' + who + '</span></div>';
       }).join('');
       var right = players.filter(function (p) { return p.lastCorrect; }).length;
       var sub = right === 0 ? 'Niemand wusste es! 😱' : (right === players.length && players.length > 1 ? 'Alle richtig! 🎉' : right + ' von ' + players.length + ' richtig');
-      body = '<div class="qtext">' + questionHtml(q) + '<div class="sub">' + sub + '</div></div><div class="options">' + opts + '</div>';
+      var why = q.src.x ? '<div class="why">💡 ' + esc(q.src.x) + '</div>' : '';   // kurze Erklärung zur Auflösung
+      body = '<div class="qtext">' + questionHtml(q) + why + '<div class="sub">' + sub + '</div></div><div class="options' + (q.k === 'tf' ? ' tf' : '') + '">' + opts + '</div>';
     }
     app.innerHTML = topbar('Frage ' + (game.i + 1) + ' / ' + game.qs.length) + '<div class="qwrap">' +
       '<div class="qmeta"><span class="qbadge">' + kindLabel(q) + '</span><span></span></div>' + body + '</div>';

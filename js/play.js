@@ -477,8 +477,8 @@
       }
       if (s.q.kind === 'year') return renderYear();
       app.innerHTML = head() + '<div class="qinfo">' + qInfo(s) + '</div>' +
-        '<div class="answers">' + s.q.options.map(function (o, i) {
-          return '<button class="a' + i + '" data-i="' + i + '"><span class="shape">' + SHAPES[i] + '</span><span>' + esc(o) + '</span></button>';
+        '<div class="answers' + (s.q.tf ? ' tf' : '') + '">' + s.q.options.map(function (o, i) {
+          return '<button class="a' + i + '" data-i="' + i + '"><span class="shape">' + (s.q.tf ? ['✔', '✘'][i] : SHAPES[i]) + '</span><span>' + esc(o) + '</span></button>';
         }).join('') + '</div>';
       var bs = app.querySelectorAll('.answers button');
       for (var k = 0; k < bs.length; k++) {

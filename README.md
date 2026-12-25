@@ -30,9 +30,13 @@ Alle Geräte am besten im **selben WLAN**.
 🖖 Nerdwissen · 🎎 Andere Länder – andere Sitten · 💻 IT-Fachwissen ·
 🔎 Nischenwissen · 🎄 Weihnachten · ⚡ Harry Potter · 🏷️ Marken & Produkte · 💬 Sprache & Redewendungen ·
 🎨 Kunst & Design · 🐉 Sagen & Mythologie · 👗 Mode & Kleidung · 🧺 Haushalt · 🔨 Handwerk & Werkzeuge · 🔤 Abkürzungen ·
-📺 Medien · 🏰 Geschichte · ☕ Kaffee · 🏳️ Spaß mit Flaggen · 💡 Erfindungen & Entdeckungen · 🌱 Pflanzen & Garten
+📺 Medien · 🏰 Geschichte · ☕ Kaffee · 🏳️ Spaß mit Flaggen · 💡 Erfindungen & Entdeckungen · 🌱 Pflanzen & Garten ·
+🚀 Weltraum & Astronomie · 🔬 Naturwissenschaften · 🧮 Zahlen & Rekorde · 🗺️ Deutschland-Quiz · 💰 Geld & Wirtschaft ·
+📺 Kinderserien & Zeichentrick · 🎲 Brett- & Kartenspiele · 🦸 Comics & Superhelden · 🎤 Schlager & Ballermann ·
+🏆 Eurovision Song Contest · 🕵️ Krimi & True Crime · 🍷 Wein, Bier & Cocktails · 🧀 Käse & Brot · ✈️ Urlaub & Reisen ·
+🚆 Bahn & Verkehr · 👶 Babys & Kindheit · 🐶 Haustiere · ⚖️ Kuriose Gesetze · 🤔 Richtig oder Quatsch? · 🧠 Logik & Rätsel
 
-Zusammen rund 2.080 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
+Zusammen 59 Kategorien mit rund 2.740 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
 
 ## Fragetypen
 
@@ -42,11 +46,13 @@ Zusammen rund 2.080 Fragen. Bei mehreren Kategorien werden die Fragen gleichmä�
 | 🧩 Emoji-Rätsel | Welcher Film ist das? | wie oben |
 | 💬 Zitat | Wer sagt/singt das? | wie oben |
 | 📅 Schätzfrage | Jahreszahl per Regler | 1000 − 100 pro Jahr daneben, +200 für den besten Tipp |
+| 🏳️ Flaggen-Rätsel | Welches Land hat diese Flagge? | wie Filmwissen |
+| 🤔 Richtig oder Quatsch? | Zwei Knöpfe: Richtig / Quatsch, mit kurzer Erklärung | wie Filmwissen |
 
 ## Eigene Fragen
 
 Alle Fragen stehen in [`js/questions.js`](js/questions.js), eine neue Kategorie ist einfach ein weiterer
-Block mit `id`, `title`, `icon` und `questions`. Beim Typ `mc`, `emoji` und `quote`
+Block mit `id`, `title`, `icon` und `questions`. Beim Typ `tf` steht `t: true` oder `t: false` für richtig oder Quatsch, `x` ist die Erklärung. Beim Typ `mc`, `emoji` und `quote`
 ist die **erste Antwort immer die richtige**, die Reihenfolge wird im Spiel gemischt.
 
 ## Technik

@@ -668,3 +668,16 @@ body.home p { color: var(--muted); font-size: 18px; line-height: 1.5; }
 /* Kategorien wieder als Chips in natürlicher Breite (nur so breit wie nötig) */
 .lobby-main .cats { display: flex; flex-wrap: wrap; gap: 0.35em; }
 .lobby-main .cats .cat { font-size: 0.82em; padding: 0.2em 0.65em; border-radius: 2em; overflow: visible; text-overflow: clip; }
+
+/* Richtig oder Quatsch? */
+.options.tf .opt.o0 { background: #2a9d57; }
+.options.tf .opt.o1 { background: #d64045; }
+.qtext .why { font-size: 0.55em; font-weight: 600; color: var(--muted); margin-top: 0.5em; line-height: 1.3; }
+.answers.tf button.a0 { background: #2a9d57; }
+.answers.tf button.a1 { background: #d64045; }
+.answers.tf { grid-template-rows: repeat(2, 1fr); }
+.answers.tf button { font-size: 28px; justify-content: center; }
+.answers.tf .shape { font-size: 34px; }
+/* Sehr viele Kategorien: Chips kompakter, damit die Spieler darunter Platz haben */
+.lobby-main .cats.many { gap: 0.25em; margin-bottom: 0.6em; }
+.lobby-main .cats.many .cat { font-size: 0.64em; padding: 0.15em 0.55em; }
