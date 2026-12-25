@@ -2650,8 +2650,10 @@ var QUESTION_PACKS = [{
     { k: 'mc', q: 'Wo lebt SpongeBob Schwammkopf?', a: ['In einer Ananas unter dem Meer', 'In einer Muschel', 'In einem Schiffswrack', 'In einer Kokosnuss'] },
     { k: 'mc', q: 'Wie heißt SpongeBobs bester Freund, ein Seestern?', a: ['Patrick', 'Thaddäus', 'Mr. Krabs', 'Gary'] },
     { k: 'mc', q: 'Wie heißt die Bulldogge, die bei „Tom und Jerry“ den Kater verprügelt?', a: ['Spike', 'Butch', 'Rex', 'Bruno'] },
-    { k: 'mc', q: 'Wie heißt der Elefant aus den Hörspielen, der „Törööö“ ruft?', a: ['Benjamin Blümchen', 'Bibi Elefant', 'Dumbo', 'Elmar'] },
-    { k: 'mc', q: 'Wie lautet der Zauberspruch von Bibi Blocksberg (Anfang)?', a: ['Eene meene Miste', 'Simsalabim', 'Hokuspokus', 'Abrakadabra'] },
+    { k: 'mc', q: 'Wie heißt der Elefant aus den Hörspielen, der „Törööö“ ruft?', a: ['Benjamin Blümchen', 'Babar', 'Dumbo', 'Elmar'] },
+    { k: 'mc', q: 'Womit beginnen die Zaubersprüche von Bibi Blocksberg?', a: ['Eene meene …', 'Simsalabim …', 'Hokuspokus …', 'Abrakadabra …'] },
+    { k: 'mc', q: 'Womit enden die Zaubersprüche von Bibi Blocksberg?', a: ['Hex-hex!', 'Zack-zack!', 'Bumm-bumm!', 'Hui-hui!'] },
+    { k: 'mc', q: 'Wie heißt Bibi Blocksbergs Hexenbesen?', a: ['Kartoffelbrei', 'Sauerkraut', 'Flitzebesen', 'Wirbelwind'] },
     { k: 'mc', q: 'Wie heißt das Pferd von Bibi Blocksbergs Freundin Tina?', a: ['Amadeus', 'Sabrina', 'Black Beauty', 'Fury'] },
     { k: 'mc', q: 'Was ist „Die Sendung mit der Maus“ für ein Format?', a: ['Lach- und Sachgeschichten', 'Ein Zeichentrickfilm', 'Eine Quizshow', 'Eine Musiksendung'] },
     { k: 'mc', q: 'Welches Tier begleitet die Maus in der „Sendung mit der Maus“?', a: ['Ein blauer Elefant und eine Ente', 'Ein Hase und ein Igel', 'Ein Bär und ein Fuchs', 'Ein Hund und eine Katze'] },
@@ -2668,7 +2670,7 @@ var QUESTION_PACKS = [{
     { k: 'emoji', p: 'Welche Kinderserie ist das?', e: '🐝🌼👧', a: ['Die Biene Maja', 'Heidi', 'Pippi Langstrumpf', 'Wickie'] },
     { k: 'emoji', p: 'Welche Kinderfigur ist das?', e: '🐘🎺🏙️', a: ['Benjamin Blümchen', 'Dumbo', 'Babar', 'Elmar'] },
     { k: 'emoji', p: 'Welche Kinderfigur ist das?', e: '🧽🍍🌊', a: ['SpongeBob', 'Nemo', 'Arielle', 'Patrick'] },
-    { k: 'emoji', p: 'Welche Kinderfigur ist das?', e: '👧🧹🐉', a: ['Bibi Blocksberg', 'Hexe Lilli', 'Die kleine Hexe', 'Pippi Langstrumpf'] },
+    { k: 'emoji', p: 'Welche Kinderfigur ist das?', e: '👧🧹✨', a: ['Bibi Blocksberg', 'Hexe Lilli', 'Die kleine Hexe', 'Pippi Langstrumpf'] },
     { k: 'year', q: 'In welchem Jahr lief „Die Sendung mit der Maus“ zum ersten Mal?', y: 1971 },
     { k: 'year', q: 'In welchem Jahr startete „Die Simpsons“ als eigene Serie in den USA?', y: 1989 }
   ]
