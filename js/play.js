@@ -413,10 +413,9 @@
           }).join('') + '</div>'
         // Mitspieler sehen die komplette Auswahl hier (der TV fasst bei vielen Kategorien zusammen)
         : '<div class="cat-head"><span class="muted">Kategorien – ' + s.cats.length + ' von ' + s.catsAll.length + ' gewählt</span></div>' +
-          (s.cats.length
-            ? '<div class="cat-grid ro">' + s.catsAll
-                .map(function (c) { return '<span' + (s.cats.indexOf(c.id) >= 0 ? ' class="sel"' : '') + '>' + c.icon + ' ' + esc(c.title) + '</span>'; }).join('') + '</div>'
-            : '<div class="muted">Noch keine ausgewählt – die Spielleitung wählt gerade.</div>');
+          (s.cats.length ? '' : '<div class="muted">Noch keine ausgewählt – die Spielleitung wählt gerade.</div>') +
+          '<div class="cat-grid ro">' + s.catsAll
+            .map(function (c) { return '<span' + (s.cats.indexOf(c.id) >= 0 ? ' class="sel"' : '') + '>' + c.icon + ' ' + esc(c.title) + '</span>'; }).join('') + '</div>';
       var ctrl = s.vip
         ? '<div class="muted">Du bist die Spielleitung 👑<br>Wie lang soll die Runde sein?</div>' +
           '<div class="stepper"><button data-d="-1" aria-label="weniger">−</button>' +
