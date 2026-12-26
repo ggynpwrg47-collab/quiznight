@@ -34,9 +34,9 @@ Alle Geräte am besten im **selben WLAN**.
 🚀 Weltraum & Astronomie · 🔬 Naturwissenschaften · 🧮 Zahlen & Rekorde · 🗺️ Deutschland-Quiz · 💰 Geld & Wirtschaft ·
 📺 Kinderserien & Zeichentrick · 🎲 Brett- & Kartenspiele · 🦸 Comics & Superhelden · 🎤 Schlager & Ballermann ·
 🏆 Eurovision Song Contest · 🕵️ Krimi & True Crime · 🍷 Wein, Bier & Cocktails · 🧀 Käse & Brot · ✈️ Urlaub & Reisen ·
-🚆 Bahn & Verkehr · 👶 Babys & Kindheit · 🐶 Haustiere · ⚖️ Kuriose Gesetze · 🤔 Richtig oder Quatsch? · 🧠 Logik & Rätsel · 💍 Der Herr der Ringe · 🗑️ Trash-TV
+🚆 Bahn & Verkehr · 👶 Babys & Kindheit · 🐶 Haustiere · ⚖️ Kuriose Gesetze · 🤔 Richtig oder Quatsch? · 🧠 Logik & Rätsel · 💍 Der Herr der Ringe · 🗑️ Trash-TV · 🛡️ Marvel
 
-Zusammen 61 Kategorien mit rund 2.850 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
+Zusammen 62 Kategorien mit rund 2.920 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
 
 ## Fragetypen
 
