@@ -14,7 +14,8 @@
   var KIND = { mc: 'Wissen', emoji: 'Emoji-Rätsel', quote: 'Zitat', year: 'Schätzfrage', flag: 'Flaggen-Rätsel', tf: 'Richtig oder Quatsch?' };
 
   var app = document.getElementById('app');
-  var packs = QUESTION_PACKS;
+  // Kategorien alphabetisch (deutsche Sortierung, Emojis/Satzzeichen ignoriert)
+  var packs = QUESTION_PACKS.slice().sort(function (a, b) { return a.title.localeCompare(b.title, 'de', { sensitivity: 'base', ignorePunctuation: true }); });
 
   var code = null;
   var net = null;
@@ -26,7 +27,18 @@
   var timers = [];
   var pending = null;        // nächster geplanter Schritt { fn, at }
   var paused = null;         // { at, fn, left } während der Pause
-  var used = {};             // bereits gestellte Fragen (pro Sitzung)
+  // Bereits gestellte Fragen – im Browser des Fernsehers gespeichert, damit sie sich
+  // auch über mehrere Runden und Abende hinweg möglichst nicht wiederholen
+  var used = {};
+  try { used = JSON.parse(localStorage.getItem('qn-used') || '{}') || {}; } catch (e) { used = {}; }
+  function saveUsed() { try { localStorage.setItem('qn-used', JSON.stringify(used)); } catch (e) {} }
+  // Inhaltlicher Schlüssel: gleiche Frage in zwei Kategorien zählt als dieselbe
+  function qkey(src) {
+    var t = src.e ? 'e' + src.e : src.f ? 'f' + src.f : 'q' + String(src.q || src.film || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+    var h = 0;
+    for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
   var selectedCats = packs.map(function (p) { return p.id; });
 
   /* ------------------------------------------------------------ Hilfen */
@@ -245,7 +257,7 @@
 
   /* ------------------------------------------------------------ Fragen auswählen */
   // Aus einer Kategorie m Fragen ziehen, mit gesunder Mischung der Fragetypen
-  function pickFromPack(pack, m) {
+  function pickFromPack(pack, m, taken) {
     var byKind = { mc: [], emoji: [], quote: [], year: [], flag: [], tf: [] };
     pack.questions.forEach(function (q, i) { byKind[q.k].push(i); });
     var want = { year: Math.round(m * 0.15), emoji: Math.round(m * 0.2), quote: Math.round(m * 0.1) };
@@ -253,27 +265,39 @@
     want.tf = Math.round(m * byKind.tf.length / pack.questions.length);   // Richtig/Quatsch im Verhältnis zum Anteil in der Kategorie
     want.mc = m - want.year - want.emoji - want.quote - want.flag - want.tf;
     if (want.mc < 0) { want.tf += want.mc; want.mc = 0; }
-    function key(i) { return pack.id + ':' + i; }
+    function key(i) { return qkey(pack.questions[i]); }
     function ordered(list) {
-      // Unbenutzte Fragen zuerst, damit sich in einer Sitzung möglichst nichts wiederholt
+      // Nie zweimal dieselbe Frage in einer Runde; noch nie gestellte zuerst, dann die am längsten zurückliegenden
+      list = list.filter(function (i) { return !taken[key(i)]; });
       return shuffle(list.filter(function (i) { return !used[key(i)]; }))
-        .concat(shuffle(list.filter(function (i) { return used[key(i)]; })));
+        .concat(shuffle(list.filter(function (i) { return used[key(i)]; })).sort(function (a, b) { return used[key(a)] - used[key(b)]; }));
     }
+    function take(list, n) {   // ohne inhaltliche Dubletten
+      var out = [];
+      for (var j = 0; j < list.length && out.length < n; j++) {
+        if (taken[key(list[j])]) continue;
+        taken[key(list[j])] = true; out.push(list[j]);
+      }
+      return out;
+    }
+    function fresh(list) { return list.filter(function (i) { return !used[key(i)]; }); }
     var picked = [];
-    Object.keys(want).forEach(function (k) { picked = picked.concat(ordered(byKind[k]).slice(0, want[k])); });
-    if (picked.length < m) {   // zu wenige eines Typs → mit anderen auffüllen
-      var rest = ordered(pack.questions.map(function (q, i) { return i; })
-        .filter(function (i) { return picked.indexOf(i) < 0; }));
-      picked = picked.concat(rest.slice(0, m - picked.length));
-    }
-    return picked.map(function (i) { used[key(i)] = true; return { pack: pack, src: pack.questions[i] }; });
+    // 1. pro Fragetyp nur noch nie gestellte Fragen
+    Object.keys(want).forEach(function (k) { picked = picked.concat(take(shuffle(fresh(byKind[k])), want[k])); });
+    var all = pack.questions.map(function (q, i) { return i; });
+    // 2. fehlt noch etwas: mit ungestellten Fragen anderer Typen auffüllen
+    if (picked.length < m) picked = picked.concat(take(shuffle(fresh(all)), m - picked.length));
+    // 3. erst wenn alles schon dran war: die am längsten zurückliegenden wiederholen
+    if (picked.length < m) picked = picked.concat(take(ordered(all), m - picked.length));
+    return picked.map(function (i) { used[key(i)] = Date.now(); return { pack: pack, src: pack.questions[i] }; });
   }
 
   function pickQuestions(n) {
     var cats = shuffle(selectedCats.map(getPack).filter(Boolean));
     var quota = cats.map(function (c, i) { return Math.floor(n / cats.length) + (i < n % cats.length ? 1 : 0); });
-    var all = [];
-    cats.forEach(function (c, i) { all = all.concat(pickFromPack(c, Math.min(quota[i], c.questions.length))); });
+    var all = [], taken = {};
+    cats.forEach(function (c, i) { all = all.concat(pickFromPack(c, Math.min(quota[i], c.questions.length), taken)); });
+    saveUsed();
     all = shuffle(all);
     // Nicht direkt mit einer Schätzfrage beginnen
     for (var i = 1; i < all.length && all[0].src.k === 'year'; i++) {
@@ -645,9 +669,13 @@
         '<div class="guesses">' + (guesses || '<div class="guess">Niemand hat geschätzt 🤷</div>') + '</div></div>';
     } else {
       var opts = q.options.map(function (o, i) {
-        var who = players.filter(function (p) { return p.answer === i; }).map(function (p) { return esc(p.avatar); }).join('');
+        var whoList = players.filter(function (p) { return p.answer === i; }).map(function (p) { return esc(p.avatar); });
+        var nWho = whoList.length;
+        if (nWho > 18) whoList = whoList.slice(0, 16).concat(['<small>+' + (nWho - 16) + '</small>']);   // sehr viele: Rest als Zahl
+        var who = whoList.join('');
+        var whoCls = nWho > 10 ? ' s' : (nWho > 4 ? ' m' : '');
         return '<div class="opt o' + i + (i === q.correct ? ' right' : ' dim') + '"><span class="shape">' +
-          (i === q.correct ? '✔' : shapes(q)[i]) + '</span>' + esc(o) + '<span class="who">' + who + '</span></div>';
+          (i === q.correct ? '✔' : shapes(q)[i]) + '</span>' + esc(o) + '<span class="who' + whoCls + '">' + who + '</span></div>';
       }).join('');
       var right = players.filter(function (p) { return p.lastCorrect; }).length;
       var sub = right === 0 ? 'Niemand wusste es! 😱' : (right === players.length && players.length > 1 ? 'Alle richtig! 🎉' : right + ' von ' + players.length + ' richtig');

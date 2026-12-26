@@ -681,3 +681,8 @@ body.home p { color: var(--muted); font-size: 18px; line-height: 1.5; }
 /* Sehr viele Kategorien: Chips kompakter, damit die Spieler darunter Platz haben */
 .lobby-main .cats.many { gap: 0.25em; margin-bottom: 0.6em; }
 .lobby-main .cats.many .cat { font-size: 0.64em; padding: 0.15em 0.55em; }
+/* Auflösung: viele Spieler-Emojis pro Antwort umbrechen und verkleinern statt abschneiden */
+.opt .who { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; white-space: normal; overflow: visible; max-width: 55%; line-height: 1.1; gap: 0 0.05em; }
+.opt .who.m { font-size: 0.7em; }
+.opt .who.s { font-size: 0.5em; max-width: 60%; }
+.opt .who small { font-size: 0.8em; margin-left: 0.2em; opacity: 0.85; }

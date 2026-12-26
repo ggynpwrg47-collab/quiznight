@@ -21,22 +21,22 @@ Alle Geräte am besten im **selben WLAN**.
 
 **Am TV/Laptop:** `Enter` = Start/Weiter · `P` oder `Esc` = Pause · `M` (in der Pause) = Menü · `F` = Vollbild · 🔊 = Ton an/aus
 
-## Kategorien
+## Kategorien (alphabetisch)
 
-🏰 Disney & Pixar (inkl. Disney-Songs) · 🎬 Filme · 🎵 Musik · ⭐ Stars & Sternchen · 🎭 Musicals ·
-🤓 Unnützes Wissen · ⚽ Sport · 📺 Serien & TV · 🍕 Essen & Trinken · 🌍 Geografie & Reisen ·
-📼 80er, 90er & 2000er · 🐾 Tierwelt · 🎮 Videospiele · 📚 Bücher & Märchen · 🇩🇪 Typisch Deutsch ·
-🏛️ Politik · 🩺 Gesundheit & Körper · 🤪 Wortwitze · 🚗 Autos ·
-🖖 Nerdwissen · 🎎 Andere Länder – andere Sitten · 💻 IT-Fachwissen ·
-🔎 Nischenwissen · 🎄 Weihnachten · ⚡ Harry Potter · 🏷️ Marken & Produkte · 💬 Sprache & Redewendungen ·
-🎨 Kunst & Design · 🐉 Sagen & Mythologie · 👗 Mode & Kleidung · 🧺 Haushalt · 🔨 Handwerk & Werkzeuge · 🔤 Abkürzungen ·
-📺 Medien · 🏰 Geschichte · ☕ Kaffee · 🏳️ Spaß mit Flaggen · 💡 Erfindungen & Entdeckungen · 🌱 Pflanzen & Garten ·
-🚀 Weltraum & Astronomie · 🔬 Naturwissenschaften · 🧮 Zahlen & Rekorde · 🗺️ Deutschland-Quiz · 💰 Geld & Wirtschaft ·
-📺 Kinderserien & Zeichentrick · 🎲 Brett- & Kartenspiele · 🦸 Comics & Superhelden · 🎤 Schlager & Ballermann ·
-🏆 Eurovision Song Contest · 🕵️ Krimi & True Crime · 🍷 Wein, Bier & Cocktails · 🧀 Käse & Brot · ✈️ Urlaub & Reisen ·
-🚆 Bahn & Verkehr · 👶 Babys & Kindheit · 🐶 Haustiere · ⚖️ Kuriose Gesetze · 🤔 Richtig oder Quatsch? · 🧠 Logik & Rätsel · 💍 Der Herr der Ringe · 🗑️ Trash-TV · 🛡️ Marvel
+📼 80er, 90er & 2000er · 🔤 Abkürzungen · 🎎 Andere Länder – andere Sitten · 📱 Apps · 🚗 Autos · 👶 Babys & Kindheit ·
+🚆 Bahn & Verkehr · 🎲 Brett- & Kartenspiele · 📚 Bücher & Märchen · 🦸 Comics & Superhelden · 🗺️ Deutschland-Quiz · 🏰 Disney & Pixar ·
+💡 Erfindungen & Entdeckungen · 🍕 Essen & Trinken · 🏆 Eurovision Song Contest · 🎬 Filme · ⚽ Fußball · 💰 Geld & Wirtschaft ·
+🌍 Geografie & Reisen · 🏰 Geschichte · 🩺 Gesundheit & Körper · 🔨 Handwerk & Werkzeuge · ⚡ Harry Potter · 🧺 Haushalt ·
+🐶 Haustiere · 💍 Herr der Ringe · 💻 IT-Fachwissen · ☕ Kaffee · 🥋 Kampfsport · 🧀 Käse & Brot ·
+📺 Kinderserien & Zeichentrick · 🕵️ Krimi & True Crime · 🎨 Kunst & Design · ⚖️ Kuriose Gesetze · 🧠 Logik & Rätsel · 🏷️ Marken & Produkte ·
+🛡️ Marvel · 📺 Medien · 👗 Mode & Kleidung · 🎭 Musicals · 🎵 Musik · 🔬 Naturwissenschaften ·
+🖖 Nerdwissen · 🔎 Nischenwissen · 🌱 Pflanzen & Garten · 🏛️ Politik · 🚓 Polizei · 📜 Rechtliches ·
+🤔 Richtig oder Quatsch? · 🐉 Sagen & Mythologie · 🎤 Schlager & Ballermann · 📺 Serien & TV · 🏳️ Spaß mit Flaggen · 🏅 Sport ·
+🗣️ Sprachen der Welt · 💬 Sprache & Redewendungen · ⭐ Stars & Sternchen · 🌌 Star Wars · 🐾 Tierwelt · 🗑️ Trash-TV ·
+🇩🇪 Typisch Deutsch · 🤓 Unnützes Wissen · ✈️ Urlaub & Reisen · 🎮 Videospiele · 🎄 Weihnachten · 🍷 Wein, Bier & Cocktails ·
+🚀 Weltraum & Astronomie · 🧮 Zahlen & Rekorde
 
-Zusammen 62 Kategorien mit rund 2.920 Fragen. Bei mehreren Kategorien werden die Fragen gleichmäßig verteilt.
+Zusammen 68 Kategorien mit rund 3.100 Fragen.
 
 ## Fragetypen
 
