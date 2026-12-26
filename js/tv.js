@@ -216,7 +216,31 @@
       backToLobby();
     } else if (msg.t === 'again' && isVip && phase === 'final') {
       backToLobby();
+    } else if (msg.t === 'leave') {
+      removePlayer(player);
+    } else if (msg.t === 'kick' && isVip) {
+      var target = getPlayer(String(msg.pid || ''));
+      if (target && target !== player) {
+        if (target.connId) net.send(target.connId, { t: 'kicked' });
+        removePlayer(target);
+      }
     }
+  }
+
+  // Spieler ganz aus dem Spiel nehmen (selbst verlassen oder von der Spielleitung entfernt)
+  function removePlayer(p) {
+    players = players.filter(function (x) { return x !== p; });
+    if (p.connId) delete connToPid[p.connId];
+    p.connId = null;
+    if (vipId === p.id) vipId = null;
+    pickVip();
+    // Wartet die Frage nur noch auf diesen Spieler? Dann gleich auflösen
+    if (phase === 'question' && !paused) {
+      var c = connected();
+      if (c.length && c.every(function (x) { return x.answer !== null; })) { clearTimers(); schedule(endQuestion, 800); }
+    }
+    broadcast();
+    render();
   }
 
   function sendState(p) {
@@ -230,6 +254,9 @@
       players: connected().length,
       me: { name: p.name, avatar: p.avatar, color: p.color, score: p.score }
     };
+    if (p.id === vipId) {   // Spielleitung bekommt die Liste aller Spieler zum Verwalten
+      s.roster = players.map(function (x) { return { id: x.id, name: x.name, avatar: x.avatar, online: !!x.connId, me: x === p }; });
+    }
     if (phase === 'lobby') {
       s.cats = selectedCats;
       s.catsAll = packs.map(function (pk) { return { id: pk.id, title: pk.title, icon: pk.icon, n: pk.questions.length }; });

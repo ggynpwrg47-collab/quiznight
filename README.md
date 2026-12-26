@@ -8,7 +8,7 @@ Läuft komplett im Browser, ohne eigenen Server und ohne App-Installation.
 1. Auf dem **Fernseher** (Smart-TV-Browser, Fire TV, Laptop per HDMI oder Chromecast-Tab)
    `https://<github-name>.github.io/quiznight/tv.html` öffnen.
 2. Mit den **Handys** den QR-Code scannen (oder `…/play.html` öffnen und den Raum-Code eingeben).
-3. Wer zuerst beitritt, ist die **Spielleitung 👑**: wählt die Kategorien und die Länge (5 bis 25 Fragen) und startet die Runde. Mitspielen können beliebig viele.
+3. Wer zuerst beitritt, ist die **Spielleitung 👑**: wählt die Kategorien und die Länge (5 bis 25 Fragen) und startet die Runde. Mitspielen können beliebig viele. Über ☰ am Handy kann jeder das Spiel verlassen, und die Spielleitung kann Spieler entfernen (z. B. wer schon gegangen ist).
 
 **Pause:** Jede Person kann am Handy mit ⏸ pausieren (der Countdown stoppt). In der Pause kann die Spielleitung
 **zurück zum Menü**: Die Runde endet, alle Spieler bleiben im Raum.

@@ -250,6 +250,10 @@
 
   /* ------------------------------------------------------------ Zustand vom TV */
   function onState(msg) {
+    if (msg.t === 'kicked') {
+      leaveGame('Die Spielleitung hat dich aus dem Spiel genommen.');
+      return;
+    }
     if (msg.t === 'full') {
       if (link) link.close();
       link = null;
@@ -261,7 +265,12 @@
     var prev = state;
     state = msg;
     joined = true;
-    if (msg.paused) {
+    if (!msg.vip && menuOpen === 'manage') menuOpen = null;
+    if (menuOpen === 'manage') {
+      openManage();   // Liste aktuell halten
+    } else if (menuOpen) {
+      // Menü bleibt offen
+    } else if (msg.paused) {
       if (!prev || !prev.paused) renderPause();
     } else {
       hideOverlay();
@@ -281,7 +290,8 @@
     return '<div class="head"><span class="av">' + esc(m.avatar) + '</span><span>' + esc(m.name) + '</span>' +
       (state.vip ? '<span title="Spielleitung">👑</span>' : '') +
       '<span class="sc">' + m.score + ' Pkt.</span>' +
-      (inGame() ? '<button class="pause" data-pause>⏸</button>' : '<button class="pause" data-edit title="Name/Avatar ändern">✏️</button>') + '</div>';
+      (inGame() ? '<button class="pause" data-pause>⏸</button>' : '<button class="pause" data-edit title="Name/Avatar ändern">✏️</button>') +
+      '<button class="pause" data-menu title="Menü">☰</button></div>';
   }
 
   function bindHead() {
@@ -289,6 +299,65 @@
     if (b) b.onclick = function () { buzz(20); send({ t: 'pause' }); };
     var e = app.querySelector('[data-edit]');
     if (e) e.onclick = renderEdit;
+    var mn = app.querySelector('[data-menu]');
+    if (mn) mn.onclick = openMenu;
+  }
+
+  /* ------------------------------------------------------------ Menü: verlassen / Spieler verwalten */
+  var menuOpen = null;   // null | 'menu' | 'manage'
+  function closeMenu() {
+    menuOpen = null;
+    if (state && state.paused) renderPause(); else hideOverlay();
+  }
+  function openMenu() {
+    menuOpen = 'menu';
+    var html = '<div class="big-emoji">☰</div><h2>Menü</h2>' +
+      (state.vip ? '<button class="btn" id="manage">👥 Spieler verwalten</button>' : '') +
+      '<button class="btn ghost danger" id="quit">🚪 Spiel verlassen</button>' +
+      '<div class="muted" style="font-size:14px">Wer das Spiel verlässt, verliert seine Punkte. Du kannst danach wieder neu beitreten.</div>' +
+      '<button class="btn ghost" id="close">Zurück</button>';
+    showOverlay(html);
+    var m = document.getElementById('manage');
+    if (m) m.onclick = openManage;
+    var q = document.getElementById('quit');
+    q.onclick = function () {
+      if (!q.getAttribute('data-sure')) { q.setAttribute('data-sure', '1'); q.textContent = 'Wirklich verlassen? Nochmal tippen'; return; }
+      leaveGame('Du hast das Spiel verlassen.');
+    };
+    document.getElementById('close').onclick = closeMenu;
+  }
+  function leaveGame(text) {
+    send({ t: 'leave' });
+    var l = link;
+    connectAttempt++;
+    link = null;
+    menuOpen = null;
+    state = null;
+    setTimeout(function () { if (l) l.close(); }, 300);   // Nachricht erst rausgehen lassen
+    hideOverlay();
+    renderJoin(text);
+  }
+  function openManage() {
+    menuOpen = 'manage';
+    var r = state.roster || [];
+    var html = '<h2>👥 Spieler (' + r.length + ')</h2>' +
+      '<div class="roster">' + r.map(function (x) {
+        return '<div class="rrow' + (x.online ? '' : ' off') + '"><span class="av">' + esc(x.avatar) + '</span>' +
+          '<span class="nm">' + esc(x.name) + (x.me ? ' (du)' : '') + (x.online ? '' : ' <small>offline</small>') + '</span>' +
+          (x.me ? '' : '<button data-kick="' + esc(x.id) + '">Entfernen</button>') + '</div>';
+      }).join('') + '</div>' +
+      '<button class="btn ghost" id="close">Fertig</button>';
+    showOverlay(html);
+    var bs = overlay.querySelectorAll('[data-kick]');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].onclick = function () {
+        if (!this.getAttribute('data-sure')) { this.setAttribute('data-sure', '1'); this.textContent = 'Sicher?'; this.classList.add('sure'); return; }
+        buzz(30);
+        send({ t: 'kick', pid: this.getAttribute('data-kick') });
+        this.disabled = true;
+      };
+    }
+    document.getElementById('close').onclick = closeMenu;
   }
 
   function renderPause() {
@@ -300,7 +369,9 @@
     } else {
       html += '<div class="muted">Nur die Spielleitung kann zum Menü zurück.</div>';
     }
+    html += '<button class="btn ghost" id="pmenu">☰ Menü</button>';
     showOverlay(html);
+    document.getElementById('pmenu').onclick = openMenu;
     document.getElementById('resume').onclick = function () { send({ t: 'resume' }); };
     var m = document.getElementById('menu');
     if (m) m.onclick = function () {

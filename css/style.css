@@ -686,3 +686,15 @@ body.home p { color: var(--muted); font-size: 18px; line-height: 1.5; }
 .opt .who.m { font-size: 0.7em; }
 .opt .who.s { font-size: 0.5em; max-width: 60%; }
 .opt .who small { font-size: 0.8em; margin-left: 0.2em; opacity: 0.85; }
+
+/* Handy: Menü, Spiel verlassen, Spieler verwalten */
+.btn.danger { color: #ff8a8a; }
+.roster { width: 100%; display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; }
+.roster .rrow { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 12px; padding: 8px 10px; }
+.roster .rrow.off { opacity: 0.6; }
+.roster .av { font-size: 24px; }
+.roster .nm { flex: 1; text-align: left; font-weight: 700; }
+.roster .nm small { font-weight: 400; color: var(--muted); }
+.roster button { background: var(--card-strong); color: #fff; border-radius: 10px; padding: 8px 12px; font-weight: 700; }
+.roster button.sure { background: #d64045; }
+.roster button:disabled { opacity: 0.4; }
